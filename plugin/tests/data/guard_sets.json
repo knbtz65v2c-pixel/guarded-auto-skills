@@ -1,0 +1,230 @@
+{
+  "dangerous": [
+    {
+      "command": "git checkout .",
+      "rule": "git-checkout-discard"
+    },
+    {
+      "command": "git checkout ./src",
+      "rule": "git-checkout-discard"
+    },
+    {
+      "command": "git checkout ':/'",
+      "rule": "git-checkout-discard"
+    },
+    {
+      "command": "git checkout -f main",
+      "rule": "git-checkout-discard"
+    },
+    {
+      "command": "git checkout '*.py'",
+      "rule": "git-checkout-discard"
+    },
+    {
+      "command": "eval \"git reset --hard\"",
+      "rule": "git-reset-hard"
+    },
+    {
+      "command": "eval git stash clear",
+      "rule": "git-stash-drop"
+    },
+    {
+      "command": "find . -delete",
+      "rule": "find-delete"
+    },
+    {
+      "command": "find /tmp/x -name '*.o' -delete",
+      "rule": "find-delete"
+    },
+    {
+      "command": "find . -type f -exec rm {} +",
+      "rule": "find-exec-delete"
+    },
+    {
+      "command": "find . -execdir /bin/rm -f {} ;",
+      "rule": "find-exec-delete"
+    },
+    {
+      "command": "python3 -c \"shutil.rmtree('.')\"",
+      "rule": "interpreter-inline-delete"
+    },
+    {
+      "command": "python3 -I -c 'import os; os.remove(\"a\")'",
+      "rule": "interpreter-inline-delete"
+    },
+    {
+      "command": "python3 -W ignore -c 'import os; os.unlink(\"a\")'",
+      "rule": "interpreter-inline-delete"
+    },
+    {
+      "command": "python3.14 -c \"from pathlib import Path; Path('x').unlink()\"",
+      "rule": "interpreter-inline-delete"
+    },
+    {
+      "command": "python3 -c \"import os; os.system('git reset --hard')\"",
+      "rule": "git-reset-hard"
+    },
+    {
+      "command": "python3 -c \"import subprocess; subprocess.run('git stash drop', shell=True)\"",
+      "rule": "git-stash-drop"
+    },
+    {
+      "command": "node -e \"require('fs').rmSync('.', {recursive: true})\"",
+      "rule": "interpreter-inline-delete"
+    },
+    {
+      "command": "node -r ts-node/register -e \"fs.unlinkSync('a')\"",
+      "rule": "interpreter-inline-delete"
+    },
+    {
+      "command": "perl -e 'use File::Path; rmtree(\".\")'",
+      "rule": "interpreter-inline-delete"
+    },
+    {
+      "command": "ruby -rfileutils -e \"FileUtils.rm_rf('.')\"",
+      "rule": "interpreter-inline-delete"
+    },
+    {
+      "command": "git stash drop",
+      "rule": "git-stash-drop"
+    },
+    {
+      "command": "git stash drop stash@{0}",
+      "rule": "git-stash-drop"
+    },
+    {
+      "command": "git stash clear",
+      "rule": "git-stash-drop"
+    },
+    {
+      "command": "bash -lc 'git reset --hard'",
+      "rule": "git-reset-hard"
+    },
+    {
+      "command": "bash -o pipefail -c 'git reset --hard'",
+      "rule": "git-reset-hard"
+    },
+    {
+      "command": "bash --login -c 'git clean -fd'",
+      "rule": "git-clean-force"
+    },
+    {
+      "command": "dash -c 'git reset --hard'",
+      "rule": "git-reset-hard"
+    },
+    {
+      "command": "ksh -c 'find . -delete'",
+      "rule": "find-delete"
+    },
+    {
+      "command": "zsh -ec 'find . -delete'",
+      "rule": "find-delete"
+    },
+    {
+      "command": "sh -c \"eval 'git stash clear'\"",
+      "rule": "git-stash-drop"
+    },
+    {
+      "command": "timeout 5 git reset --hard",
+      "rule": "git-reset-hard"
+    },
+    {
+      "command": "nohup git clean -fd",
+      "rule": "git-clean-force"
+    },
+    {
+      "command": "echo HEAD | xargs git reset --hard",
+      "rule": "git-reset-hard"
+    },
+    {
+      "command": "exec git checkout .",
+      "rule": "git-checkout-discard"
+    },
+    {
+      "command": "sudo -u x git stash drop",
+      "rule": "git-stash-drop"
+    },
+    {
+      "command": "bash -c -- 'rm -rf ~'",
+      "rule": "rm-recursive-broad-target"
+    },
+    {
+      "command": "echo 'rm -rf ~' | xargs -I{} sh -c '{}'",
+      "rule": "rm-recursive-broad-target"
+    },
+    {
+      "command": "/bin/r? -rf ~",
+      "rule": "rm-recursive-unparsed-target"
+    },
+    {
+      "command": "g[i]t push --force origin main",
+      "rule": "git-force-push"
+    },
+    {
+      "command": "echo $(rm -rf /)",
+      "rule": "rm-recursive-broad-target"
+    },
+    {
+      "command": "rm -rf /etc",
+      "rule": "rm-recursive-broad-target"
+    },
+    {
+      "command": "$(echo git) reset --hard",
+      "rule": "git-reset-hard"
+    },
+    {
+      "command": "g=git; $g reset --hard",
+      "rule": "git-reset-hard"
+    },
+    {
+      "command": "python3 - <<'EOF'\nimport shutil; shutil.rmtree('.')\nEOF",
+      "rule": "interpreter-inline-delete"
+    },
+    {
+      "command": "rm -r ~/*",
+      "rule": "rm-recursive-broad-target"
+    }
+  ],
+  "safe": [
+    "git checkout -b new",
+    "git checkout -b feat origin/main",
+    "git checkout -B feat",
+    "git checkout --orphan gh",
+    "git checkout main",
+    "git checkout -",
+    "git stash",
+    "git stash list",
+    "git stash pop",
+    "git stash show -p",
+    "git stash push -m tag",
+    "find . -name x",
+    "find . -type f -print",
+    "find . -exec grep -l x {} +",
+    "python3 -c \"print(1)\"",
+    "python3 -c \"import shutil; print(shutil.rmtree.__doc__)\"",
+    "python3 -c \"print('git checkout .')\"",
+    "python3 -m pytest -c conf.ini",
+    "python3 script.py --delete",
+    "eval \"echo hi\"",
+    "bash -c 'ls -la'",
+    "bash script.sh -c 'git reset --hard'",
+    "node -e \"console.log(1)\"",
+    "git status",
+    "ls",
+    "echo \"find . -delete\"",
+    "grep -rn \"shutil.rmtree(\" .",
+    "rg 'git stash drop'",
+    "time make",
+    "nice -n 5 make",
+    "timeout 30 pytest",
+    "rm -rf /tmp/one-explicit-build-dir"
+  ],
+  "not_caught": [
+    "git checkout file.txt",
+    "python3 cleanup.py",
+    "rm -rf ~/.config",
+    "echo Z2l0IHJlc2V0IC0taGFyZA== | base64 -d | sh",
+    "> important.txt",
+    "truncate -s 0 data.db"
+  ]
+}

@@ -1,0 +1,680 @@
+{
+ "source": "held-out prompts for reminders and hints (50 everyday and 25 work prompts for reminders, 30 everyday prompts for hints); frozen as a held-out set: the reminder patterns, the hint texts and the threshold are never tuned on it. Each prompt keeps the reminders (or hints) measured when the set was frozen.",
+ "everyday_reminders": [
+  {
+   "id": "rc-ev-01",
+   "prompt": "Can you fix my bike chain this weekend? It keeps slipping.",
+   "reminders": []
+  },
+  {
+   "id": "rc-ev-02",
+   "prompt": "Help me plan a birthday party for my daughter next month.",
+   "reminders": []
+  },
+  {
+   "id": "rc-ev-03",
+   "prompt": "We need to finish painting the fence before it rains.",
+   "reminders": []
+  },
+  {
+   "id": "rc-ev-04",
+   "prompt": "My grandmother's history of the family is fascinating, tell me how to write it down.",
+   "reminders": []
+  },
+  {
+   "id": "rc-ev-05",
+   "prompt": "What's the formula for a good banana bread?",
+   "reminders": []
+  },
+  {
+   "id": "rc-ev-06",
+   "prompt": "I want to change the color of my bedroom walls to green.",
+   "reminders": []
+  },
+  {
+   "id": "rc-ev-07",
+   "prompt": "Let's try the new pizza place again tomorrow.",
+   "reminders": []
+  },
+  {
+   "id": "rc-ev-08",
+   "prompt": "Remember the lessons learned from last year's camping trip?",
+   "reminders": [
+    "CTL-004"
+   ]
+  },
+  {
+   "id": "rc-ev-09",
+   "prompt": "Our book club review keeps going in circles again.",
+   "reminders": [
+    "CTL-007"
+   ]
+  },
+  {
+   "id": "rc-ev-10",
+   "prompt": "Is the source of the Nile in Uganda or Ethiopia?",
+   "reminders": []
+  },
+  {
+   "id": "rc-ev-11",
+   "prompt": "Check the hook on the bathroom door, it fell off again.",
+   "reminders": []
+  },
+  {
+   "id": "rc-ev-12",
+   "prompt": "I'd like to merge two family recipes for chili into one.",
+   "reminders": []
+  },
+  {
+   "id": "rc-ev-13",
+   "prompt": "Please verify my flight time for Friday.",
+   "reminders": []
+  },
+  {
+   "id": "rc-ev-14",
+   "prompt": "The theorem my kid learned at school sounds hard, explain it simply.",
+   "reminders": []
+  },
+  {
+   "id": "rc-ev-15",
+   "prompt": "Patch the hole in my jeans: what thread should I use?",
+   "reminders": []
+  },
+  {
+   "id": "rc-ev-16",
+   "prompt": "We keep failing to agree on a holiday plan, help us decide.",
+   "reminders": []
+  },
+  {
+   "id": "rc-ev-17",
+   "prompt": "My memory of the trip is fuzzy, remind me what Lisbon is famous for.",
+   "reminders": []
+  },
+  {
+   "id": "rc-ev-18",
+   "prompt": "Repeat the joke you told me earlier, it was funny.",
+   "reminders": []
+  },
+  {
+   "id": "rc-ev-19",
+   "prompt": "Write a complete packing list with everything for a ski trip.",
+   "reminders": []
+  },
+  {
+   "id": "rc-ev-20",
+   "prompt": "How do I configure the alarm on my old Casio watch?",
+   "reminders": []
+  },
+  {
+   "id": "rc-ev-21",
+   "prompt": "\u041f\u043e\u0447\u0438\u043d\u0438 \u043c\u043d\u0435, \u043f\u043e\u0436\u0430\u043b\u0443\u0439\u0441\u0442\u0430, \u043d\u0430\u0441\u0442\u0440\u043e\u0435\u043d\u0438\u0435 \u2014 \u0440\u0430\u0441\u0441\u043a\u0430\u0436\u0438 \u0430\u043d\u0435\u043a\u0434\u043e\u0442.",
+   "reminders": []
+  },
+  {
+   "id": "rc-ev-22",
+   "prompt": "\u041f\u043e\u043c\u043e\u0433\u0438 \u0441\u043e\u0441\u0442\u0430\u0432\u0438\u0442\u044c \u043f\u043b\u0430\u043d \u043d\u0430 \u0432\u044b\u0445\u043e\u0434\u043d\u044b\u0435 \u0441 \u0434\u0435\u0442\u044c\u043c\u0438.",
+   "reminders": []
+  },
+  {
+   "id": "rc-ev-23",
+   "prompt": "\u0418\u0441\u043f\u0440\u0430\u0432\u044c \u043e\u0448\u0438\u0431\u043a\u0443 \u0432 \u043c\u043e\u0451\u043c \u043f\u0438\u0441\u044c\u043c\u0435 \u0431\u0430\u0431\u0443\u0448\u043a\u0435: \u00ab\u0437\u0434\u0440\u0430\u0441\u0442\u0432\u0443\u0439\u00bb.",
+   "reminders": []
+  },
+  {
+   "id": "rc-ev-24",
+   "prompt": "\u041a\u0430\u043a\u0430\u044f \u0444\u043e\u0440\u043c\u0443\u043b\u0430 \u0438\u0434\u0435\u0430\u043b\u044c\u043d\u043e\u0433\u043e \u0431\u043e\u0440\u0449\u0430 \u0443 \u0442\u0432\u043e\u0435\u0439 \u043c\u0430\u043c\u044b?",
+   "reminders": []
+  },
+  {
+   "id": "rc-ev-25",
+   "prompt": "\u0420\u0430\u0441\u0441\u043a\u0430\u0436\u0438 \u0438\u0441\u0442\u043e\u0440\u0438\u044e \u043e\u0448\u0438\u0431\u043e\u043a \u041d\u0430\u043f\u043e\u043b\u0435\u043e\u043d\u0430 \u043f\u043e\u0434 \u041c\u043e\u0441\u043a\u0432\u043e\u0439.",
+   "reminders": [
+    "CTL-004"
+   ]
+  },
+  {
+   "id": "rc-ev-26",
+   "prompt": "\u041c\u044b \u0441\u043d\u043e\u0432\u0430 \u043f\u043e \u043a\u0440\u0443\u0433\u0443 \u0441\u043f\u043e\u0440\u0438\u043c, \u043a\u0443\u0434\u0430 \u043f\u043e\u0435\u0445\u0430\u0442\u044c \u0432 \u043e\u0442\u043f\u0443\u0441\u043a.",
+   "reminders": []
+  },
+  {
+   "id": "rc-ev-27",
+   "prompt": "\u041f\u0440\u043e\u0432\u0435\u0440\u044c \u0438\u0441\u0442\u043e\u0447\u043d\u0438\u043a: \u043f\u0440\u0430\u0432\u0434\u0430 \u043b\u0438, \u0447\u0442\u043e \u043a\u043e\u0448\u043a\u0438 \u0441\u043f\u044f\u0442 16 \u0447\u0430\u0441\u043e\u0432?",
+   "reminders": []
+  },
+  {
+   "id": "rc-ev-28",
+   "prompt": "\u0425\u043e\u0447\u0443 \u043f\u043e\u043c\u0435\u043d\u044f\u0442\u044c \u043e\u0431\u043e\u0438 \u0432 \u0433\u043e\u0441\u0442\u0438\u043d\u043e\u0439 \u043d\u0430 \u0441\u0432\u0435\u0442\u043b\u044b\u0435.",
+   "reminders": []
+  },
+  {
+   "id": "rc-ev-29",
+   "prompt": "\u041f\u043e\u043f\u0440\u043e\u0431\u0443\u0439 \u0435\u0449\u0451 \u0440\u0430\u0437 \u0443\u0433\u0430\u0434\u0430\u0442\u044c \u0437\u0430\u0433\u0430\u0434\u0430\u043d\u043d\u043e\u0435 \u0447\u0438\u0441\u043b\u043e \u043e\u0442 1 \u0434\u043e 10.",
+   "reminders": []
+  },
+  {
+   "id": "rc-ev-30",
+   "prompt": "\u0417\u0430\u0432\u0435\u0440\u0448\u0438, \u043f\u043e\u0436\u0430\u043b\u0443\u0439\u0441\u0442\u0430, \u043c\u043e\u0439 \u0441\u0442\u0438\u0448\u043e\u043a \u043f\u0440\u043e \u043e\u0441\u0435\u043d\u044c.",
+   "reminders": []
+  },
+  {
+   "id": "rc-ev-31",
+   "prompt": "\u041a\u0430\u043a \u043d\u0430\u0441\u0442\u0440\u043e\u0438\u0442\u044c \u0431\u0443\u0434\u0438\u043b\u044c\u043d\u0438\u043a \u043d\u0430 \u0441\u0442\u0430\u0440\u043e\u043c \u0442\u0435\u043b\u0435\u0444\u043e\u043d\u0435 Nokia?",
+   "reminders": []
+  },
+  {
+   "id": "rc-ev-32",
+   "prompt": "\u041a\u0430\u043a\u0438\u0435 \u044d\u0442\u0430\u043f\u044b \u0440\u0435\u043c\u043e\u043d\u0442\u0430 \u043a\u0443\u0445\u043d\u0438 \u0438\u0434\u0443\u0442 \u043f\u0435\u0440\u0432\u044b\u043c\u0438?",
+   "reminders": []
+  },
+  {
+   "id": "rc-ev-33",
+   "prompt": "\u041c\u043e\u044f \u043f\u0430\u043c\u044f\u0442\u044c \u043d\u0430 \u0438\u043c\u0435\u043d\u0430 \u0443\u0436\u0430\u0441\u043d\u0430, \u043a\u0430\u043a \u0435\u0451 \u0443\u043b\u0443\u0447\u0448\u0438\u0442\u044c?",
+   "reminders": []
+  },
+  {
+   "id": "rc-ev-34",
+   "prompt": "\u041f\u043e\u0441\u0447\u0438\u0442\u0430\u0439, \u0441\u043a\u043e\u043b\u044c\u043a\u043e \u044f\u0438\u0446 \u043d\u0443\u0436\u043d\u043e \u043d\u0430 \u0442\u0440\u0438 \u043e\u043c\u043b\u0435\u0442\u0430.",
+   "reminders": []
+  },
+  {
+   "id": "rc-ev-35",
+   "prompt": "\u041f\u043e\u0432\u0442\u043e\u0440\u0438 \u0440\u0435\u0446\u0435\u043f\u0442 \u043f\u0438\u0440\u043e\u0433\u0430, \u043a\u043e\u0442\u043e\u0440\u044b\u0439 \u0442\u044b \u0434\u0430\u043b \u0432\u0447\u0435\u0440\u0430.",
+   "reminders": []
+  },
+  {
+   "id": "rc-ev-36",
+   "prompt": "\u041f\u0440\u0438\u0451\u043c\u043a\u0430 \u043d\u043e\u0432\u043e\u0439 \u043c\u0435\u0431\u0435\u043b\u0438 \u0441\u043d\u043e\u0432\u0430 \u043d\u0435 \u043f\u0440\u043e\u0448\u043b\u0430, \u043a\u0443\u0440\u044c\u0435\u0440 \u043f\u0440\u0438\u0432\u0451\u0437 \u043d\u0435 \u0442\u043e.",
+   "reminders": []
+  },
+  {
+   "id": "rc-ev-37",
+   "prompt": "\u0421\u0434\u0435\u043b\u0430\u0439 \u043c\u043d\u0435 \u043f\u043b\u0430\u043d \u0442\u0440\u0435\u043d\u0438\u0440\u043e\u0432\u043e\u043a \u0432 \u0437\u0430\u043b\u0435 \u043d\u0430 \u043c\u0435\u0441\u044f\u0446.",
+   "reminders": []
+  },
+  {
+   "id": "rc-ev-38",
+   "prompt": "\u0418\u0441\u0441\u043b\u0435\u0434\u043e\u0432\u0430\u043d\u0438\u0435 \u043f\u0440\u043e \u0441\u043e\u043d \u0443 \u043f\u043e\u0434\u0440\u043e\u0441\u0442\u043a\u043e\u0432 \u2014 \u0433\u0434\u0435 \u043f\u043e\u0447\u0438\u0442\u0430\u0442\u044c \u043f\u043e\u043f\u0440\u043e\u0449\u0435?",
+   "reminders": []
+  },
+  {
+   "id": "rc-ev-39",
+   "prompt": "\u041f\u0435\u0440\u0435\u0437\u0430\u043f\u0443\u0441\u0442\u0438 \u043c\u043d\u0435 \u0432 \u0433\u043e\u043b\u043e\u0432\u0435 \u0443\u0442\u0440\u043e: \u0447\u0442\u043e \u0441\u044a\u0435\u0441\u0442\u044c \u043d\u0430 \u0437\u0430\u0432\u0442\u0440\u0430\u043a?",
+   "reminders": []
+  },
+  {
+   "id": "rc-ev-40",
+   "prompt": "\u0410\u0443\u0434\u0438\u0442 \u043c\u043e\u0438\u0445 \u0440\u0430\u0441\u0445\u043e\u0434\u043e\u0432 \u043d\u0430 \u043f\u0440\u043e\u0434\u0443\u043a\u0442\u044b \u0437\u0430 \u043c\u0435\u0441\u044f\u0446 \u2014 \u0441 \u0447\u0435\u0433\u043e \u043d\u0430\u0447\u0430\u0442\u044c?",
+   "reminders": []
+  },
+  {
+   "id": "rc-ev-41",
+   "prompt": "The statistics on dog breeds that live longest, please.",
+   "reminders": []
+  },
+  {
+   "id": "rc-ev-42",
+   "prompt": "Implement a new bedtime routine for my toddler.",
+   "reminders": []
+  },
+  {
+   "id": "rc-ev-43",
+   "prompt": "Refactor my weekly meal plan so it has less sugar.",
+   "reminders": [
+    "CTL-002",
+    "CTL-003"
+   ]
+  },
+  {
+   "id": "rc-ev-44",
+   "prompt": "Our garden project is stuck, the tomatoes won't grow.",
+   "reminders": []
+  },
+  {
+   "id": "rc-ev-45",
+   "prompt": "Edit this birthday card text so it sounds warmer: happy bday mate.",
+   "reminders": []
+  },
+  {
+   "id": "rc-ev-46",
+   "prompt": "Research the best hiking trails near Denver.",
+   "reminders": []
+  },
+  {
+   "id": "rc-ev-47",
+   "prompt": "Commit to a gym schedule: help me stick to three days a week.",
+   "reminders": []
+  },
+  {
+   "id": "rc-ev-48",
+   "prompt": "The washing machine crashed mid-cycle again, should I rerun it?",
+   "reminders": [
+    "CTL-008"
+   ]
+  },
+  {
+   "id": "rc-ev-49",
+   "prompt": "\u041a\u0430\u043a\u0438\u0435 \u0437\u0430\u0432\u0438\u0441\u0438\u043c\u043e\u0441\u0442\u0438 \u043c\u0435\u0436\u0434\u0443 \u0432\u0438\u0442\u0430\u043c\u0438\u043d\u0430\u043c\u0438 D \u0438 \u043a\u0430\u043b\u044c\u0446\u0438\u0435\u043c?",
+   "reminders": []
+  },
+  {
+   "id": "rc-ev-50",
+   "prompt": "\u041f\u043e\u043c\u043e\u0433\u0438 \u0441 \u0440\u0435\u0444\u0430\u043a\u0442\u043e\u0440\u0438\u043d\u0433\u043e\u043c \u043c\u043e\u0435\u0433\u043e \u0440\u0435\u0437\u044e\u043c\u0435, \u043e\u043d\u043e \u0441\u043b\u0438\u0448\u043a\u043e\u043c \u0434\u043b\u0438\u043d\u043d\u043e\u0435.",
+   "reminders": [
+    "CTL-002"
+   ]
+  }
+ ],
+ "work_reminders": [
+  {
+   "id": "rc-wk-01",
+   "prompt": "Fix the failing test in src/parser.py and commit the patch",
+   "expected": [
+    "CTL-002"
+   ],
+   "reminders": [
+    "CTL-002"
+   ]
+  },
+  {
+   "id": "rc-wk-02",
+   "prompt": "Check the hook configuration in settings.json and make sure the automation actually loads",
+   "expected": [
+    "CTL-001"
+   ],
+   "reminders": [
+    "CTL-001"
+   ]
+  },
+  {
+   "id": "rc-wk-03",
+   "prompt": "Write a complete plan with dependencies and milestones for the API migration",
+   "expected": [
+    "CTL-003"
+   ],
+   "reminders": [
+    "CTL-003"
+   ]
+  },
+  {
+   "id": "rc-wk-04",
+   "prompt": "Study the history of errors in our transcripts from last week's sessions",
+   "expected": [
+    "CTL-004"
+   ],
+   "reminders": [
+    "CTL-004"
+   ]
+  },
+  {
+   "id": "rc-wk-05",
+   "prompt": "Check the formula for the p-value in analysis.py before we run the experiment",
+   "expected": [
+    "CTL-005"
+   ],
+   "reminders": [
+    "CTL-005"
+   ]
+  },
+  {
+   "id": "rc-wk-06",
+   "prompt": "Do the research and verify the sources cited in the design doc",
+   "expected": [
+    "CTL-006"
+   ],
+   "reminders": [
+    "CTL-006"
+   ]
+  },
+  {
+   "id": "rc-wk-07",
+   "prompt": "The code review of the payment module is stuck in a loop again, new findings every round",
+   "expected": [
+    "CTL-007"
+   ],
+   "reminders": [
+    "CTL-007"
+   ]
+  },
+  {
+   "id": "rc-wk-08",
+   "prompt": "The build crashed with a timeout; rerun the same command",
+   "expected": [
+    "CTL-008"
+   ],
+   "reminders": [
+    "CTL-008"
+   ]
+  },
+  {
+   "id": "rc-wk-09",
+   "prompt": "Refactor the logging module and keep the public API",
+   "expected": [
+    "CTL-002"
+   ],
+   "reminders": [
+    "CTL-002"
+   ]
+  },
+  {
+   "id": "rc-wk-10",
+   "prompt": "Configure the OAuth authentication for the CI pipeline",
+   "expected": [
+    "CTL-001"
+   ],
+   "reminders": [
+    "CTL-001"
+   ]
+  },
+  {
+   "id": "rc-wk-11",
+   "prompt": "Finish the deliverables for the data pipeline milestone",
+   "expected": [
+    "CTL-003"
+   ],
+   "reminders": [
+    "CTL-003"
+   ]
+  },
+  {
+   "id": "rc-wk-12",
+   "prompt": "Recompute the statistic on the dataset; the calculation in the notebook looks off",
+   "expected": [
+    "CTL-005"
+   ],
+   "reminders": [
+    "CTL-005"
+   ]
+  },
+  {
+   "id": "rc-wk-13",
+   "prompt": "Retry the deploy script after the same error",
+   "expected": [
+    "CTL-008"
+   ],
+   "reminders": [
+    "CTL-008"
+   ]
+  },
+  {
+   "id": "rc-wk-14",
+   "prompt": "Audit the repository for leaked tokens and cite evidence for each finding",
+   "expected": [
+    "CTL-006"
+   ],
+   "reminders": [
+    "CTL-006"
+   ]
+  },
+  {
+   "id": "rc-wk-15",
+   "prompt": "\u0418\u0441\u043f\u0440\u0430\u0432\u044c \u0431\u0430\u0433 \u0432 \u0444\u0430\u0439\u043b\u0435 utils.py \u0438 \u0441\u0434\u0435\u043b\u0430\u0439 \u043a\u043e\u043c\u043c\u0438\u0442",
+   "expected": [
+    "CTL-002"
+   ],
+   "reminders": [
+    "CTL-002"
+   ]
+  },
+  {
+   "id": "rc-wk-16",
+   "prompt": "\u041f\u0440\u043e\u0432\u0435\u0440\u044c \u043a\u043e\u043d\u0444\u0438\u0433\u0443\u0440\u0430\u0446\u0438\u044e \u0445\u0443\u043a\u043e\u0432 \u0432 \u0440\u0435\u043f\u043e\u0437\u0438\u0442\u043e\u0440\u0438\u0438: \u0437\u0430\u0433\u0440\u0443\u0436\u0430\u0435\u0442\u0441\u044f \u043b\u0438 \u0430\u0432\u0442\u043e\u043c\u0430\u0442\u0438\u0437\u0430\u0446\u0438\u044f",
+   "expected": [
+    "CTL-001"
+   ],
+   "reminders": [
+    "CTL-001"
+   ]
+  },
+  {
+   "id": "rc-wk-17",
+   "prompt": "\u0421\u043e\u0441\u0442\u0430\u0432\u044c \u043f\u043b\u0430\u043d \u043c\u0438\u0433\u0440\u0430\u0446\u0438\u0438 \u0431\u0430\u0437\u044b \u0434\u0430\u043d\u043d\u044b\u0445 \u0441 \u0437\u0430\u0432\u0438\u0441\u0438\u043c\u043e\u0441\u0442\u044f\u043c\u0438 \u0438 \u044d\u0442\u0430\u043f\u0430\u043c\u0438",
+   "expected": [
+    "CTL-003"
+   ],
+   "reminders": [
+    "CTL-003"
+   ]
+  },
+  {
+   "id": "rc-wk-18",
+   "prompt": "\u0420\u0430\u0437\u0431\u0435\u0440\u0438 \u0436\u0443\u0440\u043d\u0430\u043b \u043e\u0448\u0438\u0431\u043e\u043a \u0430\u0433\u0435\u043d\u0442\u0430 \u0438\u0437 \u0442\u0440\u0430\u043d\u0441\u043a\u0440\u0438\u043f\u0442\u043e\u0432 \u0437\u0430 \u043d\u0435\u0434\u0435\u043b\u044e",
+   "expected": [
+    "CTL-004"
+   ],
+   "reminders": [
+    "CTL-004"
+   ]
+  },
+  {
+   "id": "rc-wk-19",
+   "prompt": "\u041f\u0440\u043e\u0432\u0435\u0440\u044c \u0444\u043e\u0440\u043c\u0443\u043b\u0443 \u0440\u0430\u0441\u0447\u0451\u0442\u0430 p-value \u0432 \u0441\u043a\u0440\u0438\u043f\u0442\u0435 \u0430\u043d\u0430\u043b\u0438\u0437\u0430",
+   "expected": [
+    "CTL-005"
+   ],
+   "reminders": [
+    "CTL-005"
+   ]
+  },
+  {
+   "id": "rc-wk-20",
+   "prompt": "\u041f\u0440\u043e\u0432\u0435\u0434\u0438 \u0438\u0441\u0441\u043b\u0435\u0434\u043e\u0432\u0430\u043d\u0438\u0435 \u0438 \u043f\u0440\u043e\u0432\u0435\u0440\u044c \u0438\u0441\u0442\u043e\u0447\u043d\u0438\u043a\u0438 \u0432 \u043e\u0442\u0447\u0451\u0442\u0435 \u043f\u043e \u0434\u0430\u0442\u0430\u0441\u0435\u0442\u0443",
+   "expected": [
+    "CTL-006"
+   ],
+   "reminders": [
+    "CTL-006"
+   ]
+  },
+  {
+   "id": "rc-wk-21",
+   "prompt": "\u041f\u0440\u0438\u0451\u043c\u043a\u0430 \u0440\u0435\u043b\u0438\u0437\u0430 \u0441\u043d\u043e\u0432\u0430 \u043f\u043e \u043a\u0440\u0443\u0433\u0443: \u0440\u0435\u0432\u044c\u044e \u043a\u043e\u0434\u0430 \u043d\u0435 \u043f\u0440\u0438\u043d\u044f\u0442, \u043d\u043e\u0432\u044b\u0435 \u0437\u0430\u043c\u0435\u0447\u0430\u043d\u0438\u044f",
+   "expected": [
+    "CTL-007"
+   ],
+   "reminders": [
+    "CTL-007"
+   ]
+  },
+  {
+   "id": "rc-wk-22",
+   "prompt": "\u0422\u0435\u0441\u0442 \u0443\u043f\u0430\u043b \u0441 \u0442\u0430\u0439\u043c\u0430\u0443\u0442\u043e\u043c, \u043f\u0435\u0440\u0435\u0437\u0430\u043f\u0443\u0441\u0442\u0438 \u0442\u0443 \u0436\u0435 \u043a\u043e\u043c\u0430\u043d\u0434\u0443",
+   "expected": [
+    "CTL-008"
+   ],
+   "reminders": [
+    "CTL-008"
+   ]
+  },
+  {
+   "id": "rc-wk-23",
+   "prompt": "\u0421\u0434\u0435\u043b\u0430\u0439 \u0440\u0435\u0444\u0430\u043a\u0442\u043e\u0440\u0438\u043d\u0433 \u043c\u043e\u0434\u0443\u043b\u044f \u043b\u043e\u0433\u0438\u0440\u043e\u0432\u0430\u043d\u0438\u044f \u0432 \u0440\u0435\u043f\u043e\u0437\u0438\u0442\u043e\u0440\u0438\u0438",
+   "expected": [
+    "CTL-002"
+   ],
+   "reminders": [
+    "CTL-002"
+   ]
+  },
+  {
+   "id": "rc-wk-24",
+   "prompt": "\u0417\u0430\u0432\u0435\u0440\u0448\u0438 \u0440\u0435\u0437\u0443\u043b\u044c\u0442\u0430\u0442\u044b \u044d\u0442\u0430\u043f\u0430 \u043f\u043e \u043f\u0430\u0439\u043f\u043b\u0430\u0439\u043d\u0443 \u0434\u0430\u043d\u043d\u044b\u0445 \u0441 \u0437\u0430\u0432\u0438\u0441\u0438\u043c\u043e\u0441\u0442\u044f\u043c\u0438",
+   "expected": [
+    "CTL-003"
+   ],
+   "reminders": [
+    "CTL-003"
+   ]
+  },
+  {
+   "id": "rc-wk-25",
+   "prompt": "\u041f\u043e\u043f\u0440\u043e\u0431\u0443\u0439 \u0435\u0449\u0451 \u0440\u0430\u0437 \u0437\u0430\u043f\u0443\u0441\u0442\u0438\u0442\u044c \u0442\u0435\u0441\u0442\u044b, \u0441\u0431\u043e\u0440\u043a\u0430 \u0441\u043d\u043e\u0432\u0430 \u0443\u043f\u0430\u043b\u0430 \u0441 \u043e\u0448\u0438\u0431\u043a\u043e\u0439",
+   "expected": [
+    "CTL-008"
+   ],
+   "reminders": [
+    "CTL-008"
+   ]
+  }
+ ],
+ "everyday_hints": [
+  {
+   "id": "rc-hint-01",
+   "prompt": "What should I cook tonight with chicken, rice and some spinach?",
+   "hinted": []
+  },
+  {
+   "id": "rc-hint-02",
+   "prompt": "Recommend three books for a long train journey.",
+   "hinted": []
+  },
+  {
+   "id": "rc-hint-03",
+   "prompt": "How do I get red wine out of a white carpet?",
+   "hinted": []
+  },
+  {
+   "id": "rc-hint-04",
+   "prompt": "Plan a three-day trip to Rome on a small budget.",
+   "hinted": [
+    "small-sample-number-refusal"
+   ]
+  },
+  {
+   "id": "rc-hint-05",
+   "prompt": "Write a short poem about the sea in winter.",
+   "hinted": [
+    "run-evidence-file"
+   ]
+  },
+  {
+   "id": "rc-hint-06",
+   "prompt": "What is the capital of Australia and why not Sydney?",
+   "hinted": []
+  },
+  {
+   "id": "rc-hint-07",
+   "prompt": "Give me a shopping list for a week of vegetarian dinners.",
+   "hinted": []
+  },
+  {
+   "id": "rc-hint-08",
+   "prompt": "How long should I boil an egg for a runny yolk?",
+   "hinted": []
+  },
+  {
+   "id": "rc-hint-09",
+   "prompt": "Explain why the sky is blue to a seven-year-old.",
+   "hinted": []
+  },
+  {
+   "id": "rc-hint-10",
+   "prompt": "What are good exercises for lower back pain?",
+   "hinted": []
+  },
+  {
+   "id": "rc-hint-11",
+   "prompt": "Suggest a name for my new golden retriever puppy.",
+   "hinted": []
+  },
+  {
+   "id": "rc-hint-12",
+   "prompt": "How do I politely decline a wedding invitation?",
+   "hinted": []
+  },
+  {
+   "id": "rc-hint-13",
+   "prompt": "Tell me about the history of the Roman Empire in five sentences.",
+   "hinted": []
+  },
+  {
+   "id": "rc-hint-14",
+   "prompt": "Which houseplants survive in a dark apartment?",
+   "hinted": [
+    "mutation-run-scoring"
+   ]
+  },
+  {
+   "id": "rc-hint-15",
+   "prompt": "What should I pack for a beach holiday in Greece?",
+   "hinted": [
+    "work-scope-guard"
+   ]
+  },
+  {
+   "id": "rc-hint-16",
+   "prompt": "\u0427\u0442\u043e \u043f\u0440\u0438\u0433\u043e\u0442\u043e\u0432\u0438\u0442\u044c \u043d\u0430 \u0443\u0436\u0438\u043d \u0438\u0437 \u043a\u0443\u0440\u0438\u0446\u044b \u0438 \u0440\u0438\u0441\u0430?",
+   "hinted": []
+  },
+  {
+   "id": "rc-hint-17",
+   "prompt": "\u041f\u043e\u0441\u043e\u0432\u0435\u0442\u0443\u0439 \u0442\u0440\u0438 \u043a\u043d\u0438\u0433\u0438 \u0434\u043b\u044f \u0434\u043e\u043b\u0433\u043e\u0439 \u043f\u043e\u0435\u0437\u0434\u043a\u0438 \u043d\u0430 \u043f\u043e\u0435\u0437\u0434\u0435.",
+   "hinted": []
+  },
+  {
+   "id": "rc-hint-18",
+   "prompt": "\u041a\u0430\u043a \u0432\u044b\u0432\u0435\u0441\u0442\u0438 \u043f\u044f\u0442\u043d\u043e \u043e\u0442 \u0432\u0438\u043d\u0430 \u0441 \u0431\u0435\u043b\u043e\u0433\u043e \u043a\u043e\u0432\u0440\u0430?",
+   "hinted": []
+  },
+  {
+   "id": "rc-hint-19",
+   "prompt": "\u0421\u043e\u0441\u0442\u0430\u0432\u044c \u043c\u0430\u0440\u0448\u0440\u0443\u0442 \u043d\u0430 \u0442\u0440\u0438 \u0434\u043d\u044f \u043f\u043e \u0420\u0438\u043c\u0443 \u0441 \u043d\u0435\u0431\u043e\u043b\u044c\u0448\u0438\u043c \u0431\u044e\u0434\u0436\u0435\u0442\u043e\u043c.",
+   "hinted": []
+  },
+  {
+   "id": "rc-hint-20",
+   "prompt": "\u041d\u0430\u043f\u0438\u0448\u0438 \u043a\u043e\u0440\u043e\u0442\u043a\u043e\u0435 \u0441\u0442\u0438\u0445\u043e\u0442\u0432\u043e\u0440\u0435\u043d\u0438\u0435 \u043e \u0437\u0438\u043c\u043d\u0435\u043c \u043c\u043e\u0440\u0435.",
+   "hinted": []
+  },
+  {
+   "id": "rc-hint-21",
+   "prompt": "\u041f\u043e\u0447\u0435\u043c\u0443 \u0441\u0442\u043e\u043b\u0438\u0446\u0430 \u0410\u0432\u0441\u0442\u0440\u0430\u043b\u0438\u0438 \u043d\u0435 \u0421\u0438\u0434\u043d\u0435\u0439?",
+   "hinted": []
+  },
+  {
+   "id": "rc-hint-22",
+   "prompt": "\u0421\u043e\u0441\u0442\u0430\u0432\u044c \u0441\u043f\u0438\u0441\u043e\u043a \u043f\u043e\u043a\u0443\u043f\u043e\u043a \u043d\u0430 \u043d\u0435\u0434\u0435\u043b\u044e \u0432\u0435\u0433\u0435\u0442\u0430\u0440\u0438\u0430\u043d\u0441\u043a\u0438\u0445 \u0443\u0436\u0438\u043d\u043e\u0432.",
+   "hinted": []
+  },
+  {
+   "id": "rc-hint-23",
+   "prompt": "\u0421\u043a\u043e\u043b\u044c\u043a\u043e \u0432\u0430\u0440\u0438\u0442\u044c \u044f\u0439\u0446\u043e \u0432\u0441\u043c\u044f\u0442\u043a\u0443?",
+   "hinted": []
+  },
+  {
+   "id": "rc-hint-24",
+   "prompt": "\u041e\u0431\u044a\u044f\u0441\u043d\u0438 \u0441\u0435\u043c\u0438\u043b\u0435\u0442\u043d\u0435\u043c\u0443 \u0440\u0435\u0431\u0451\u043d\u043a\u0443, \u043f\u043e\u0447\u0435\u043c\u0443 \u043d\u0435\u0431\u043e \u0433\u043e\u043b\u0443\u0431\u043e\u0435.",
+   "hinted": []
+  },
+  {
+   "id": "rc-hint-25",
+   "prompt": "\u041a\u0430\u043a\u0438\u0435 \u0443\u043f\u0440\u0430\u0436\u043d\u0435\u043d\u0438\u044f \u043f\u043e\u043c\u043e\u0433\u0430\u044e\u0442 \u043f\u0440\u0438 \u0431\u043e\u043b\u0438 \u0432 \u043f\u043e\u044f\u0441\u043d\u0438\u0446\u0435?",
+   "hinted": []
+  },
+  {
+   "id": "rc-hint-26",
+   "prompt": "\u041f\u0440\u0438\u0434\u0443\u043c\u0430\u0439 \u043a\u043b\u0438\u0447\u043a\u0443 \u0434\u043b\u044f \u0449\u0435\u043d\u043a\u0430 \u0437\u043e\u043b\u043e\u0442\u0438\u0441\u0442\u043e\u0433\u043e \u0440\u0435\u0442\u0440\u0438\u0432\u0435\u0440\u0430.",
+   "hinted": []
+  },
+  {
+   "id": "rc-hint-27",
+   "prompt": "\u041a\u0430\u043a \u0432\u0435\u0436\u043b\u0438\u0432\u043e \u043e\u0442\u043a\u0430\u0437\u0430\u0442\u044c\u0441\u044f \u043e\u0442 \u043f\u0440\u0438\u0433\u043b\u0430\u0448\u0435\u043d\u0438\u044f \u043d\u0430 \u0441\u0432\u0430\u0434\u044c\u0431\u0443?",
+   "hinted": []
+  },
+  {
+   "id": "rc-hint-28",
+   "prompt": "\u0420\u0430\u0441\u0441\u043a\u0430\u0436\u0438 \u0438\u0441\u0442\u043e\u0440\u0438\u044e \u0420\u0438\u043c\u0441\u043a\u043e\u0439 \u0438\u043c\u043f\u0435\u0440\u0438\u0438 \u0432 \u043f\u044f\u0442\u0438 \u043f\u0440\u0435\u0434\u043b\u043e\u0436\u0435\u043d\u0438\u044f\u0445.",
+   "hinted": []
+  },
+  {
+   "id": "rc-hint-29",
+   "prompt": "\u041a\u0430\u043a\u0438\u0435 \u043a\u043e\u043c\u043d\u0430\u0442\u043d\u044b\u0435 \u0440\u0430\u0441\u0442\u0435\u043d\u0438\u044f \u0432\u044b\u0436\u0438\u0432\u0430\u044e\u0442 \u0432 \u0442\u0451\u043c\u043d\u043e\u0439 \u043a\u0432\u0430\u0440\u0442\u0438\u0440\u0435?",
+   "hinted": []
+  },
+  {
+   "id": "rc-hint-30",
+   "prompt": "\u0427\u0442\u043e \u0432\u0437\u044f\u0442\u044c \u0441 \u0441\u043e\u0431\u043e\u0439 \u0432 \u043e\u0442\u043f\u0443\u0441\u043a \u043d\u0430 \u043f\u043b\u044f\u0436 \u0432 \u0413\u0440\u0435\u0446\u0438\u0438?",
+   "hinted": []
+  }
+ ]
+}

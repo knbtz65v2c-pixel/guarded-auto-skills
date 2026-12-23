@@ -1,0 +1,4 @@
+{
+ "theta": 0.1389,
+ "rule": "smallest theta on a tuning set of prompts not in the release with false (own) <= 6 and false (any) <= 9 EN / 0 RU; there own 6, any EN 8 RU 0"
+}

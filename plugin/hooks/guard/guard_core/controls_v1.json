@@ -1,0 +1,286 @@
+{
+  "controls": [
+    {
+      "action": "Automation: configuration is not activation - check the actual loading, the log and a new session. A failure of an external check or of authentication must be visible and fail-open. Skills: guarded-auto-skills:silent-failure-diagnosis, guarded-auto-skills:live-restart-verification, guarded-auto-skills:skill-visibility-check.",
+      "control_id": "CTL-001",
+      "error_ids": [
+        "automation"
+      ],
+      "fail_mode": "open",
+      "fallback": "emit no context and allow the session to continue",
+      "matcher": {
+        "config": {
+          "flags": 34,
+          "legacy_rule_name": "automation"
+        },
+        "deterministic": true,
+        "kind": "prompt_regex"
+      },
+      "mode": "context",
+      "negative_cases": [
+        "Describe a garden"
+      ],
+      "positive_cases": [
+        "Check the hook configuration and the automation"
+      ],
+      "preconditions": [
+        "non-empty prompt",
+        "legacy rule automation matches"
+      ],
+      "rollback": "set GUARDED_AUTO_SKILLS_DISABLED_CONTROLS=CTL-001 for this control, or set GUARDED_AUTO_SKILLS_MODE=off globally",
+      "scope": [
+        "UserPromptSubmit"
+      ],
+      "status": "advisory",
+      "timeout_ms": 200,
+      "version": "1.0.0"
+    },
+    {
+      "action": "Change: first read the current state and the diff, keep other people's edits, make the minimal change, then show verifiable test evidence. Skills: guarded-auto-skills:safe-code-change, guarded-auto-skills:test-proves-property, guarded-auto-skills:git-parallel-sessions.",
+      "control_id": "CTL-002",
+      "error_ids": [
+        "change"
+      ],
+      "fail_mode": "open",
+      "fallback": "emit no context and allow the session to continue",
+      "matcher": {
+        "config": {
+          "flags": 34,
+          "legacy_rule_name": "change"
+        },
+        "deterministic": true,
+        "kind": "prompt_regex"
+      },
+      "mode": "context",
+      "negative_cases": [
+        "Read the file without editing it"
+      ],
+      "positive_cases": [
+        "Fix the code and make a commit"
+      ],
+      "preconditions": [
+        "non-empty prompt",
+        "legacy rule change matches"
+      ],
+      "rollback": "set GUARDED_AUTO_SKILLS_DISABLED_CONTROLS=CTL-002 for this control, or set GUARDED_AUTO_SKILLS_MODE=off globally",
+      "scope": [
+        "UserPromptSubmit"
+      ],
+      "status": "advisory",
+      "timeout_ms": 200,
+      "version": "1.0.0"
+    },
+    {
+      "action": "Completeness: fix the scope, the required outputs and the closure criteria; check dependencies for cycles and check the final answer against every item of the task. Skills: guarded-auto-skills:work-scope-guard, guarded-auto-skills:research-implantation-completeness, guarded-auto-skills:report-from-ledger.",
+      "control_id": "CTL-003",
+      "error_ids": [
+        "delivery"
+      ],
+      "fail_mode": "open",
+      "fallback": "emit no context and allow the session to continue",
+      "matcher": {
+        "config": {
+          "flags": 34,
+          "legacy_rule_name": "delivery"
+        },
+        "deterministic": true,
+        "kind": "prompt_regex"
+      },
+      "mode": "context",
+      "negative_cases": [
+        "What time is it?"
+      ],
+      "positive_cases": [
+        "Write a complete plan with dependencies"
+      ],
+      "preconditions": [
+        "non-empty prompt",
+        "legacy rule delivery matches"
+      ],
+      "rollback": "set GUARDED_AUTO_SKILLS_DISABLED_CONTROLS=CTL-003 for this control, or set GUARDED_AUTO_SKILLS_MODE=off globally",
+      "scope": [
+        "UserPromptSubmit"
+      ],
+      "status": "advisory",
+      "timeout_ms": 200,
+      "version": "1.0.0"
+    },
+    {
+      "action": "Error history is incomplete: keep the origin and status of each case, do not read a missing record as a missing error, and do not turn a single episode into a universal ban. Skills: guarded-auto-skills:measure-corpus-norm, guarded-auto-skills:instrument-calibration.",
+      "control_id": "CTL-004",
+      "error_ids": [
+        "history"
+      ],
+      "fail_mode": "open",
+      "fallback": "emit no context and allow the session to continue",
+      "matcher": {
+        "config": {
+          "flags": 34,
+          "legacy_rule_name": "history"
+        },
+        "deterministic": true,
+        "kind": "prompt_regex"
+      },
+      "mode": "context",
+      "negative_cases": [
+        "Tell me a funny story"
+      ],
+      "positive_cases": [
+        "Study the history of errors and the transcripts"
+      ],
+      "preconditions": [
+        "non-empty prompt",
+        "legacy rule history matches"
+      ],
+      "rollback": "set GUARDED_AUTO_SKILLS_DISABLED_CONTROLS=CTL-004 for this control, or set GUARDED_AUTO_SKILLS_MODE=off globally",
+      "scope": [
+        "UserPromptSubmit"
+      ],
+      "status": "advisory",
+      "timeout_ms": 200,
+      "version": "1.0.0"
+    },
+    {
+      "action": "Math: before running, write down the formula, its units and the denominator; then recompute the key number independently and attack the result for leakage and overfitting. Skills: guarded-auto-skills:math-before-run, guarded-auto-skills:formula-number-legitimacy, guarded-auto-skills:derivation-self-attack, guarded-auto-skills:effective-sample-size.",
+      "control_id": "CTL-005",
+      "error_ids": [
+        "math"
+      ],
+      "fail_mode": "open",
+      "fallback": "emit no context and allow the session to continue",
+      "matcher": {
+        "config": {
+          "flags": 34,
+          "legacy_rule_name": "math"
+        },
+        "deterministic": true,
+        "kind": "prompt_regex"
+      },
+      "mode": "context",
+      "negative_cases": [
+        "Tell a joke"
+      ],
+      "positive_cases": [
+        "Check the formula and the statistics"
+      ],
+      "preconditions": [
+        "non-empty prompt",
+        "legacy rule math matches"
+      ],
+      "rollback": "set GUARDED_AUTO_SKILLS_DISABLED_CONTROLS=CTL-005 for this control, or set GUARDED_AUTO_SKILLS_MODE=off globally",
+      "scope": [
+        "UserPromptSubmit"
+      ],
+      "status": "advisory",
+      "timeout_ms": 200,
+      "version": "1.0.0"
+    },
+    {
+      "action": "Sources: separate observation from inference, check the primary source and its date, keep a claim-to-evidence link; do not present what is unverified as established. Skills: guarded-auto-skills:report-from-ledger, guarded-auto-skills:research-report-compliance.",
+      "control_id": "CTL-006",
+      "error_ids": [
+        "sources"
+      ],
+      "fail_mode": "open",
+      "fallback": "emit no context and allow the session to continue",
+      "matcher": {
+        "config": {
+          "flags": 34,
+          "legacy_rule_name": "sources"
+        },
+        "deterministic": true,
+        "kind": "prompt_regex"
+      },
+      "mode": "context",
+      "negative_cases": [
+        "Write a poem"
+      ],
+      "positive_cases": [
+        "Do the research and verify the sources"
+      ],
+      "preconditions": [
+        "non-empty prompt",
+        "legacy rule sources matches"
+      ],
+      "rollback": "set GUARDED_AUTO_SKILLS_DISABLED_CONTROLS=CTL-006 for this control, or set GUARDED_AUTO_SKILLS_MODE=off globally",
+      "scope": [
+        "UserPromptSubmit"
+      ],
+      "status": "advisory",
+      "timeout_ms": 200,
+      "version": "1.0.0"
+    },
+    {
+      "action": "Closure: freeze the version and scope and a finite set of acceptance criteria. Within that version every cycle must reduce a measure (open blockers, failing fixed checks, contradictions); treat a new requirement as a scope change or the next version instead of reopening the current one again and again. When the measure is zero, accept the current version and keep improvements in a separate backlog.",
+      "control_id": "CTL-007",
+      "error_ids": [
+        "closure"
+      ],
+      "fail_mode": "open",
+      "fallback": "emit no context and allow the session to continue",
+      "matcher": {
+        "config": {
+          "flags": 50,
+          "legacy_rule_name": "closure"
+        },
+        "deterministic": true,
+        "kind": "prompt_regex"
+      },
+      "mode": "context",
+      "negative_cases": [
+        "Accept the calendar invitation"
+      ],
+      "positive_cases": [
+        "The project review is stuck in a loop again"
+      ],
+      "preconditions": [
+        "non-empty prompt",
+        "legacy rule closure matches"
+      ],
+      "rollback": "set GUARDED_AUTO_SKILLS_DISABLED_CONTROLS=CTL-007 for this control, or set GUARDED_AUTO_SKILLS_MODE=off globally",
+      "scope": [
+        "UserPromptSubmit"
+      ],
+      "status": "advisory",
+      "timeout_ms": 200,
+      "version": "1.0.0"
+    },
+    {
+      "action": "Repeating a failure: do not repeat the same action after the same result without a witness of novelty - a change of state or environment, new evidence or a new hypothesis. Without one, stop repeating and escalate the cause; with one, record it before running.",
+      "control_id": "CTL-008",
+      "error_ids": [
+        "retry"
+      ],
+      "fail_mode": "open",
+      "fallback": "emit no context and allow the session to continue",
+      "matcher": {
+        "config": {
+          "flags": 50,
+          "legacy_rule_name": "retry"
+        },
+        "deterministic": true,
+        "kind": "prompt_regex"
+      },
+      "mode": "context",
+      "negative_cases": [
+        "Repeat after me"
+      ],
+      "positive_cases": [
+        "Retry the same command after the same failure"
+      ],
+      "preconditions": [
+        "non-empty prompt",
+        "legacy rule retry matches"
+      ],
+      "rollback": "set GUARDED_AUTO_SKILLS_DISABLED_CONTROLS=CTL-008 for this control, or set GUARDED_AUTO_SKILLS_MODE=off globally",
+      "scope": [
+        "SessionStart",
+        "UserPromptSubmit"
+      ],
+      "status": "advisory",
+      "timeout_ms": 200,
+      "version": "1.0.0"
+    }
+  ],
+  "schema_version": 1
+}

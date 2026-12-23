@@ -1,0 +1,14 @@
+{
+  "name": "guarded-auto-skills",
+  "description": "Distribution catalog for the guarded-auto-skills Claude Code plugin.",
+  "owner": {
+    "name": "guarded-auto-skills maintainers"
+  },
+  "plugins": [
+    {
+      "name": "guarded-auto-skills",
+      "source": "./plugin",
+      "description": "Blocks destructive shell commands before they run, adds short reminders about known error classes to prompts, and ships a skills folder."
+    }
+  ]
+}

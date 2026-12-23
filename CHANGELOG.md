@@ -1,0 +1,135 @@
+# Changelog
+
+All notable changes to guarded-auto-skills are listed here. Versions follow semantic versioning.
+
+## 0.1.0 — 2026-12-23
+
+First packaged version.
+
+### Added
+- License: Apache License 2.0 (`LICENSE`, `NOTICE`, `"license": "Apache-2.0"` in `plugin.json`); contribution rules
+  with a Developer Certificate of Origin sign-off (`CONTRIBUTING.md`, `CONTRIBUTORS.md`), `CODE_OF_CONDUCT.md`, GitHub
+  issue and pull request templates, `CODEOWNERS` and `FUNDING.yml`; install from GitHub (README, *Install*).
+- Plugin manifest (`plugin/.claude-plugin/plugin.json`) and a one-plugin marketplace
+  (`.claude-plugin/marketplace.json`) so the plugin installs with
+  `claude plugin install guarded-auto-skills --marketplace ./guarded-auto-skills`.
+- Hooks registered in `plugin/hooks/hooks.json`: a destructive-command guard on the Bash tool (`PreToolUse`),
+  error-class reminders on prompts (`UserPromptSubmit`), a session note with the CTL-008 reminder (`SessionStart`) and
+  the record of a sandbox refusal (`PostToolUse`, `PostToolUseFailure` on Bash). Checked offline in the event format
+  of the Claude Code hooks reference.
+- Launcher `plugin/hooks/run_guard.sh`: pins the newest `python3.N` (N ≥ 11) found on `PATH`, keeps all logs and
+  state in `CLAUDE_PLUGIN_DATA` and always exits 0 (fail-open). With `GUARDED_AUTO_SKILLS_MODE=off` every call ends
+  before Python starts and nothing is written. An explicit `GUARDED_AUTO_SKILLS_PYTHON` older than 3.11 is reported
+  and an automatically chosen Python is used. The macOS `/usr/bin/python3` stub is not started when the command line
+  developer tools are missing. No dependency on `dirname`.
+- The launcher probes an interpreter before pinning it, replaces a pinned or explicit interpreter that stops working
+  within the same call, and never fails silently: without a working Python every call shows a user-visible message
+  and is recorded in `launcher_failures.jsonl`. Interpreters and hook runs are judged by their result, not their exit
+  code: the probe and every hook run must return a one-time computed value, the hook's main() must be called and its
+  answer must be the hook protocol; otherwise the call is recorded and a user-visible message is shown. The hook runs
+  with `-I` through a loader that appends its own folder to the end of `sys.path`.
+- A log or state file in the data directory that cannot be written (missing and not creatable, read-only, denied by a
+  sandbox, a link) does not change the decision and is not silent: the call shows one message with the error code(s),
+  and the shell's own error text is not printed. Covered: open/create, write (short writes included), writelines,
+  flush, fsync and close of files and descriptors opened for writing in the data directory. A failed merge of the
+  message into an answer that already has one is recorded as `emit_merge_failed`.
+- No absolute path and no user name in the data directory: no bytecode cache (`python -B`), the interpreter pin is a
+  name. The decision log keeps the input length and no hash of the input; the refusal record keeps HMAC-SHA256 values
+  keyed with a random per-install key (`install_key`, mode 0600). The install key is written to a temporary file and
+  linked into place, so two hooks started together read one key; it always lives in the data directory.
+- Guard rules for `git reset --hard`, `git clean`, `git checkout` of paths, of a broad path or with `-f`,
+  `git stash drop` / `clear`, `rm -rf` of a broad target, `find -delete` and `find -exec` deletes, inline interpreter
+  code that deletes files (heredocs such as `python3 - <<'EOF' … EOF` included), `rm-recursive-git-dir`,
+  `git-rm-force`, `git-mv-force`, `git-read-tree-reset`, `git-submodule-force`, `git-worktree-remove-force`,
+  `git-tag-delete`, `git-ref-delete`, `git-reflog-expire`, `git-objects-prune`, `git-push-delete`,
+  `interpreter-inline-delete`, `delegated-command-delete` and `command-too-complex`. System directories (`/etc`,
+  `/usr`, `/var`, … — temporary roots excluded) are broad `rm -rf` targets; a recursive `rm` without `-f` is treated
+  like one with `-f`; a quoted literal `rm` target is a path; `srm` is read like `rm`. Dry runs, a restore of staged
+  files only (`-S`) and `git checkout --` without paths pass; `git checkout` of a path that exists in the working
+  folder is refused. A commit message quoting a destructive command is data.
+- What the guard reads:
+  - a command inside `( … )`, `{ …; }`, the bodies of `if`, `while`, `until`, `for`, `case` and of a function, after
+    `!`, inside `$( … )` and backticks, continued lines, comments, a redirection glued to a word
+    (`git reset --hard>/dev/null`) and `rm -rf` targets after a `>|` / `2>|` redirection;
+  - program names in any letter case and written as a wildcard (`/bin/r? -rf ~`, `g[i]t push --force`); a command
+    name built by substitution or a variable; every later word of a command that names git, a shell, `eval`, `xargs`,
+    `source` or `su`, checked as the start of a command;
+  - git options in the shortened forms git accepts and in combined short flags, checked against git 2.54 itself (the
+    accepted forms are in `plugin/tests/data/git_abbrev.json`); git aliases and `-c` settings that run commands,
+    settings from `GIT_CONFIG_COUNT` / `GIT_CONFIG_KEY_n` / `GIT_CONFIG_VALUE_n` and `GIT_CONFIG_PARAMETERS`, and from
+    a configuration file the command names through `HOME`, `XDG_CONFIG_HOME`, `GIT_CONFIG_*` or `include.path`; the
+    settings listed under *Git settings that run a command*; prune periods shorter than 14 days;
+  - code arguments (`trap`, `watch`, `env -S`, `su -c`, `parallel`, `xargs -I` / `-0`, editor and pager variables,
+    `core.editor`), `--` after `-c` of a shell, a shell started by `xargs`, positional arguments of `sh -c`, zsh short
+    forms with `{ }`, zsh `repeat` and `for i (…)`, `coproc`, `pwsh -c`, `nu -c`, `sqlite3 .system`, `vim -c '!…'`,
+    `tmux new`, `lldb -o 'platform shell …'`, `script`, `flock`, `sandbox-exec`, `nix-shell --run`, `poetry` /
+    `pipenv` / `pdm` / `rye` / `hatch` / `uv run`, and code reaching a shell, `source`, an interpreter, `awk -f
+    /dev/stdin`, `osascript` or R through `< <( … )`, `/dev/stdin`, a here-string, a pipe or a redirect of any file
+    descriptor (`bash 0<<< …`, `bash /dev/fd/3 3<<< …`, `exec {fd}<<< …`);
+  - values written literally in the same command (`$'…'`, variables, `set --`, arrays, `IFS`, aliases, `echo` and
+    `printf` output), a `cd` in the same command, a function defined in the command, a program linked or copied under
+    another name in the command, a link made in the command and deleted through (`ln -s .. x && rm -rf x/`),
+    `xargs git checkout --` and `parallel` with the paths filled in; a command is read up to its first NUL;
+  - interpreter code in the languages and spellings listed under *Interpreter code the guard reads* (other spellings
+    are not recognized): a delete call, a command string handed to a function that runs it, and a deleting command
+    handed to git (settings, `rebase --exec`, `bisect run`, `filter-branch`, `difftool -x`, `grep -O`) or to a
+    variable such as `PAGER`;
+  - a wildcard that matches every entry of a protected folder on disk, any wildcard directly in the home folder, and a
+    wildcard that reaches `.git` when names with a leading dot are matched.
+- Past a reading limit (nesting, length, word count, unreadable shell) a command is refused as `command-too-complex`
+  when it holds a word of any rule, a delete call of any language the guard reads included, and passes when outside
+  data values it holds none (git subcommands that only read do not count; `rm` keeps
+  `rm-recursive-glob-budget-exceeded`); a process substitution given as code whose body is not literal is refused as
+  `command-too-complex`.
+- Data is not read as a command: text values of options (`--body`, `-m`), here-strings into data programs,
+  `$(cat <<'EOF' … EOF)` as an option value (`gh pr create --body`), request data of `curl` and `wget`
+  (`-d 'cmd=rm -rf /'`), and text that only mentions a delete (`print('use os.remove(path)')`,
+  `p File.method(:delete)`, `print(os.remove)`, `help(shutil.rmtree)`, `{rm: true}`).
+- The repeat of a command that the sandbox refused before its payload (exit code 71, `sandbox_apply`) is refused. It
+  is matched on the command, with continued lines joined and the ends trimmed, and on the session id, which both
+  events must carry; the refusal record holds no hash of the working folder or the permission mode. A result with
+  the `sandbox_apply` diagnostic and no exit code is read from its text, a command that reaches `sandbox-exec`
+  through any form the guard reads (`bash -lc`, `bash -c --`, `$( … )`, deeper nesting) is recorded, and a Bash
+  result without `sandbox_apply` starts no Python.
+- A catalogue of what the guard covers (`plugin/tests/data/guard_catalog.json`): every git command and option the git
+  2.54 manual describes as losing data without asking, and every sh, bash and zsh construct a command can arrive
+  through, each with its rule or the reason it is not caught; the tests follow it.
+- README: what is not caught is named under *What it does not catch*, the safe commands that are refused under *Known
+  false stops*, and the detection report's two known limits (`rules: []`, U+2028 / U+0085 in a session id). The
+  published list of what the guard stops and lets through holds 46 destructive commands, 32 safe look-alikes and 6
+  forms that are not caught.
+- Reminders come only on prompts about work (code, data, research: the words of `WORK_ANCHOR`): of 50 everyday
+  prompts of the held-out reminder set, 6 get a reminder. Reminder and refusal texts are in English; prompts in
+  English and Russian are recognised. `GUARDED_AUTO_SKILLS_DISABLED_CONTROLS` is read in any letter case.
+- Skills folder with 43 skills, each in English and Russian. A second `SessionStart` hook adds the list of all skills
+  to every session (`plugin/hooks/skills-list.txt` lists the skills' descriptions, one "Use when …" line per
+  skill; a skill only the user can start is marked "manual only" with its command), with the instruction to
+  check it before a task; no Python; off with `GUARDED_AUTO_SKILLS_SKILL_LIST=off`, which ignores spaces around its
+  value.
+  Skills included: 43
+- Skill hints without a model: a second `UserPromptSubmit` hook (`plugin/hooks/hint/skill_hint.py`, started by
+  `run_guard.sh hint`) names 0–3 shipped skills whose description and "When to use" text match the prompt
+  (character 4-grams, BM25, "When not to use" veto, threshold 0.1389 calibrated on a tuning set of prompts not in the
+  release). Each skill's "When to use" paragraph ends with a line of typical requests. Stores nothing about the
+  prompt. It often misses the right skill (see README, *Skill hints*), so it is **off by default**: unless
+  `GUARDED_AUTO_SKILLS_HINTS=on`, the launcher ends the hint call before starting Python.
+- Detection report: `/guarded-auto-skills:detection-report` runs `plugin/report/guarded_auto_skills_report.py`
+  through the launcher (`run_guard.sh report`, the same choice of Python 3.11 or newer as the hooks), a read-only
+  report of probable errors over the plugin's own data directory; a source that cannot be read is `unknown` with a
+  reason, never zero. The rule list of the report is read from the guard (`BLOCK_RULES`); a rule name the report does
+  not know, a dropped row or a line that cannot be read makes the errors queue incomplete. Shipped code imports only
+  the standard library and its own package.
+
+### Tests
+- Test suite (`plugin/tests/`), standard library only, Python 3.11+. Tests cover every launcher property; the plugin
+  tree is compared before the first and after the last test. Tests never start the macOS system `python3` (3.9):
+  stubs stand before it on every child's PATH and a test fails if one is called
+  (`plugin/tests/_no_system_python.py`). The log-privacy test `plugin/tests/test_log_privacy.py` ships with the
+  plugin.
+- Four regression sets of command inputs with their expected decisions, under `plugin/tests/data/`: 962 inputs
+  (`review_cases_a.json`), 2175 (`review_cases_b.json`), 1957 (`review_cases_c.json`) and 5110
+  (`review_cases_d.json`); held-out prompts for reminders and hints (`heldout_reminders_and_hints.json`); 40 everyday
+  held-out prompts for skill hints (`hints_everyday_heldout.json`; 12 of 40 get a hint).
+
+### Known gaps
+- No checks on file edits or on `Stop` in this version.

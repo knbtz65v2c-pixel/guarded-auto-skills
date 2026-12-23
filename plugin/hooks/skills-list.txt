@@ -1,0 +1,44 @@
+guarded-auto-skills: skills available in this session. Open one with the Skill tool, name guarded-auto-skills:<name>. Before you start a task, check this list: if a line's condition fits the task, open that skill before the work and follow its steps, and name the skill you used in your answer. If none fits, work without one. A line marked [manual only] cannot be opened with the Skill tool: when it fits, tell the user the command it names.
+- background-run-hygiene: Use when starting CI, a full regression suite, a sweep or a long audit, on questions like "is the run going?", "how much is left", "what is in the background", and after pkill or an interrupted run.
+- claude-code-hook-guard: Use when a rule is made mechanical through a Stop, SessionStart or UserPromptSubmit hook, and when writing or fixing such a hook and its tests.
+- claude-md-hygiene: Use on any request to write or add a rule, protocol or property to CLAUDE.md, and when integrating a module, field or new object.
+- derivation-self-attack: Use in research when a formula, correction, threshold or law has been derived and you need to try to refute it, find an error in the derivation, or check whether a correction was fitted to the answer.
+- detection-report [manual only - the user types /guarded-auto-skills:detection-report]: Use when the user asks what the guard caught, for a guard or detection report, or whether the guard is working.
+- downgrade-verdict-check: Use after an audit of a method or finding that ends in a rollback or shadow-only status, and when asked what good has actually been proven or why everything comes down to zero.
+- effective-sample-size: Use when observations are few and a denser stream is sought, when computing over a pool of objects, windows, adjacent time steps, analogues, autocorrelated series, or a bootstrap.
+- external-source-error-diagnosis: Use when a source answers 500 or 400 again and again and a column silently never appears in the stored data.
+- extract-session-transcript: Use when you need to save, reread or analyse a past session's conversation, or find the user's messages or data the user pasted.
+- fair-comparison-design: Use in research and forecasting when comparing a filter rule, models or pipelines by cumulative score, per-event score or log score.
+- formula-number-legitimacy: Use before publishing or implanting a formula, correction, quantile or threshold in research or production code.
+- git-parallel-sessions: Use on any request to commit (including "save and commit"), and before reset, clean, stash.
+- guard-blocked-command: Use when a Bash call was refused by the guard for git reset --hard, git clean, git checkout of paths, git stash drop/clear, rm -rf of a broad target, find -delete, or inline interpreter code that deletes files.
+- instrument-calibration: Use in time-series and data research before reporting a number or a not-found verdict, when calibration on synthetic data has passed and the instrument is about to be called verified.
+- live-archive-repair: Use when you need a top-up, overwrite, backfill, merge, rollback or migration of a file that a live long-running process writes.
+- live-restart-verification: Use when an edit to the code of a live process or its layers does not reach production without a restart.
+- math-before-run: Use before a computation or experiment on historical data and time series or a deterministic model computation, on "I'll just look at the data", on a negative result.
+- measure-corpus-norm: Use when asked what the norm is, how much is usual, how many X there should be, how others do it — length, share, counts in code, texts or data.
+- measurement-as-instrument: Use when writing a measurement, sweep or per-target run script whose number will go into a report, or when the same number came out for different inputs.
+- method-regime-before-tool: Use when comparing methods, applying a multiple-comparison correction or a confidence threshold, or weeding out false findings or review comments by their count, when a finding can be checked by reproducing it.
+- mutation-run-scoring: Use when running mutation testing, computing the share of killed mutants, or assessing the strength of tests or guards.
+- open-first-result-of-long-run: Use on questions like "is the work going?", "where is the background job now?", "how much is left", when launching audits, sweeps or a batch of agents, and when waiting for an event in a log.
+- panel-as-instrument: Use when texts, versions, model answers, solutions or other outputs are rated by a panel of readers or judges in a paired or A/B trial.
+- proxy-success-check: Use before reporting done or works on the strength of a flag, a field or a green test, and when writing an acceptance condition on precision, cost per finding or number of runs.
+- report-from-ledger: Use when writing a report on an audit, a study or a measurement, when the numbers already sit in artifacts, when several documents describe one result, or when a report for an external reader is needed.
+- research-implantation-completeness: Use when research has produced several applicable results, some objects have no threshold of their own, the report says "safe", or a new core replaces the old one.
+- research-report-compliance: Use when submitting, auditing or revising reports with correlations, p-values, ratio metrics and other performance metrics.
+- research-result-revalidation: Use in research before citing or implanting a result, and after the data have been rebuilt.
+- root-cause-protocol: Use when analysing a failure, a silent script, missing data or an effect in research, and before reporting "the cause is …" or "the source is to blame".
+- run-evidence-file: Use when a run of tests, gates, calibration or a measurement writes its result to a file a report will later cite; when a repeated run writes to the same file; when a conclusion about the cause is drawn from an empty stderr or from a line missing in the output.
+- safe-code-change: Use for refactoring, extracting a function, deleting dead code, or a claim that behaviour did not change.
+- series-finding-controls: Use when a cycle, period, resonance, significant peaks, a precursor pattern before an event, or a risk-predictor metric has been found in a data series.
+- shared-file-writers-and-locks: Use when a race or corruption of an archive or journal is suspected, two instances of a long-running process are running, or a lock is being fixed or added.
+- silent-failure-diagnosis: Use when data stops updating under a green status, the blame is put on the source, or a health check or a new check is being written.
+- skill-visibility-check: Use after adding or editing a skill in a skills folder, when setting up ~/.claude/skills or .claude/skills, and on questions like "does Claude see the skill", "why doesn't the skill trigger", "in which folders is the skill available".
+- small-sample-number-refusal: Use when a proportion, success rate, coverage or probability is computed from a few runs in an accumulator, check or report.
+- surviving-mutant-diagnosis: Use when a mutation run shows a surviving mutant even though a test for that property exists and is green.
+- test-isolation-from-live-state: Use when a test calls a function that writes files, logs, databases or external services, when it substitutes HOME, paths or the environment, or when synthetic records turn up in a live log.
+- test-proves-property: Use when writing a test, a property-based test, a guard or a refusal check, before saying tests pass or the item is closed, and when investigating a falsely green test.
+- threshold-from-method: Use when finishing work, stopping a loop, accepting an instrument or defining done needs a number and you are tempted to ask which number to take.
+- unexplained-red-run: Use when a check or CI went red once while reruns are green, a test is flaky, a failure does not reproduce and its output was not saved.
+- vendoring-outward-paths: Use when vendoring, moving a directory, changing tree depth or module resolution order (sys.path and its analogues), or when a key, config or directory cannot be found after a move.
+- work-scope-guard: Use in multi-step work against a plan or list of items, before starting a new module, check, property, "improvement for accuracy" or a question with options, and when the result the piece depends on is not yet known.

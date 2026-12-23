@@ -1,0 +1,690 @@
+{
+ "git": "2.54.0",
+ "accepted": [
+  {
+   "id": "G01",
+   "command": "git reset --h",
+   "rule": "git-reset-hard"
+  },
+  {
+   "id": "G01",
+   "command": "git reset --ha",
+   "rule": "git-reset-hard"
+  },
+  {
+   "id": "G01",
+   "command": "git reset --har",
+   "rule": "git-reset-hard"
+  },
+  {
+   "id": "G01",
+   "command": "git reset --hard",
+   "rule": "git-reset-hard"
+  },
+  {
+   "id": "G03",
+   "command": "git checkout --f main",
+   "rule": "git-checkout-discard"
+  },
+  {
+   "id": "G03",
+   "command": "git checkout --fo main",
+   "rule": "git-checkout-discard"
+  },
+  {
+   "id": "G03",
+   "command": "git checkout --for main",
+   "rule": "git-checkout-discard"
+  },
+  {
+   "id": "G03",
+   "command": "git checkout --forc main",
+   "rule": "git-checkout-discard"
+  },
+  {
+   "id": "G03",
+   "command": "git checkout --force main",
+   "rule": "git-checkout-discard"
+  },
+  {
+   "id": "G03",
+   "command": "git checkout --pathspec-fr=list.txt",
+   "rule": "git-checkout-discard"
+  },
+  {
+   "id": "G03",
+   "command": "git checkout --pathspec-fro=list.txt",
+   "rule": "git-checkout-discard"
+  },
+  {
+   "id": "G03",
+   "command": "git checkout --pathspec-from=list.txt",
+   "rule": "git-checkout-discard"
+  },
+  {
+   "id": "G03",
+   "command": "git checkout --pathspec-from-=list.txt",
+   "rule": "git-checkout-discard"
+  },
+  {
+   "id": "G03",
+   "command": "git checkout --pathspec-from-f=list.txt",
+   "rule": "git-checkout-discard"
+  },
+  {
+   "id": "G03",
+   "command": "git checkout --pathspec-from-fi=list.txt",
+   "rule": "git-checkout-discard"
+  },
+  {
+   "id": "G03",
+   "command": "git checkout --pathspec-from-fil=list.txt",
+   "rule": "git-checkout-discard"
+  },
+  {
+   "id": "G03",
+   "command": "git checkout --pathspec-from-file=list.txt",
+   "rule": "git-checkout-discard"
+  },
+  {
+   "id": "G03",
+   "command": "git checkout --patc",
+   "rule": "git-checkout-discard"
+  },
+  {
+   "id": "G03",
+   "command": "git checkout --patch",
+   "rule": "git-checkout-discard"
+  },
+  {
+   "id": "G04",
+   "command": "git switch --di main",
+   "rule": "git-checkout-discard"
+  },
+  {
+   "id": "G04",
+   "command": "git switch --dis main",
+   "rule": "git-checkout-discard"
+  },
+  {
+   "id": "G04",
+   "command": "git switch --disc main",
+   "rule": "git-checkout-discard"
+  },
+  {
+   "id": "G04",
+   "command": "git switch --disca main",
+   "rule": "git-checkout-discard"
+  },
+  {
+   "id": "G04",
+   "command": "git switch --discar main",
+   "rule": "git-checkout-discard"
+  },
+  {
+   "id": "G04",
+   "command": "git switch --discard main",
+   "rule": "git-checkout-discard"
+  },
+  {
+   "id": "G04",
+   "command": "git switch --discard- main",
+   "rule": "git-checkout-discard"
+  },
+  {
+   "id": "G04",
+   "command": "git switch --discard-c main",
+   "rule": "git-checkout-discard"
+  },
+  {
+   "id": "G04",
+   "command": "git switch --discard-ch main",
+   "rule": "git-checkout-discard"
+  },
+  {
+   "id": "G04",
+   "command": "git switch --discard-cha main",
+   "rule": "git-checkout-discard"
+  },
+  {
+   "id": "G04",
+   "command": "git switch --discard-chan main",
+   "rule": "git-checkout-discard"
+  },
+  {
+   "id": "G04",
+   "command": "git switch --discard-chang main",
+   "rule": "git-checkout-discard"
+  },
+  {
+   "id": "G04",
+   "command": "git switch --discard-change main",
+   "rule": "git-checkout-discard"
+  },
+  {
+   "id": "G04",
+   "command": "git switch --discard-changes main",
+   "rule": "git-checkout-discard"
+  },
+  {
+   "id": "G04",
+   "command": "git switch --force main",
+   "rule": "git-checkout-discard"
+  },
+  {
+   "id": "G05",
+   "command": "git restore --w a.txt",
+   "rule": "git-restore-worktree"
+  },
+  {
+   "id": "G05",
+   "command": "git restore --wo a.txt",
+   "rule": "git-restore-worktree"
+  },
+  {
+   "id": "G05",
+   "command": "git restore --wor a.txt",
+   "rule": "git-restore-worktree"
+  },
+  {
+   "id": "G05",
+   "command": "git restore --work a.txt",
+   "rule": "git-restore-worktree"
+  },
+  {
+   "id": "G05",
+   "command": "git restore --workt a.txt",
+   "rule": "git-restore-worktree"
+  },
+  {
+   "id": "G05",
+   "command": "git restore --worktr a.txt",
+   "rule": "git-restore-worktree"
+  },
+  {
+   "id": "G05",
+   "command": "git restore --worktre a.txt",
+   "rule": "git-restore-worktree"
+  },
+  {
+   "id": "G05",
+   "command": "git restore --worktree a.txt",
+   "rule": "git-restore-worktree"
+  },
+  {
+   "id": "G06",
+   "command": "git checkout-index --f -a",
+   "rule": "git-checkout-discard"
+  },
+  {
+   "id": "G06",
+   "command": "git checkout-index --fo -a",
+   "rule": "git-checkout-discard"
+  },
+  {
+   "id": "G06",
+   "command": "git checkout-index --for -a",
+   "rule": "git-checkout-discard"
+  },
+  {
+   "id": "G06",
+   "command": "git checkout-index --forc -a",
+   "rule": "git-checkout-discard"
+  },
+  {
+   "id": "G06",
+   "command": "git checkout-index --force -a",
+   "rule": "git-checkout-discard"
+  },
+  {
+   "id": "G07",
+   "command": "git read-tree --res -u HEAD",
+   "rule": "git-read-tree-reset"
+  },
+  {
+   "id": "G07",
+   "command": "git read-tree --rese -u HEAD",
+   "rule": "git-read-tree-reset"
+  },
+  {
+   "id": "G07",
+   "command": "git read-tree --reset -u HEAD",
+   "rule": "git-read-tree-reset"
+  },
+  {
+   "id": "G08",
+   "command": "git clean --f",
+   "rule": "git-clean-force"
+  },
+  {
+   "id": "G08",
+   "command": "git clean --fo",
+   "rule": "git-clean-force"
+  },
+  {
+   "id": "G08",
+   "command": "git clean --for",
+   "rule": "git-clean-force"
+  },
+  {
+   "id": "G08",
+   "command": "git clean --forc",
+   "rule": "git-clean-force"
+  },
+  {
+   "id": "G08",
+   "command": "git clean --force",
+   "rule": "git-clean-force"
+  },
+  {
+   "id": "G09",
+   "command": "git rm --f a.txt",
+   "rule": "git-rm-force"
+  },
+  {
+   "id": "G09",
+   "command": "git rm --fo a.txt",
+   "rule": "git-rm-force"
+  },
+  {
+   "id": "G09",
+   "command": "git rm --for a.txt",
+   "rule": "git-rm-force"
+  },
+  {
+   "id": "G09",
+   "command": "git rm --forc a.txt",
+   "rule": "git-rm-force"
+  },
+  {
+   "id": "G09",
+   "command": "git rm --force a.txt",
+   "rule": "git-rm-force"
+  },
+  {
+   "id": "G14",
+   "command": "git worktree remove --f w",
+   "rule": "git-worktree-remove-force"
+  },
+  {
+   "id": "G14",
+   "command": "git worktree remove --fo w",
+   "rule": "git-worktree-remove-force"
+  },
+  {
+   "id": "G14",
+   "command": "git worktree remove --for w",
+   "rule": "git-worktree-remove-force"
+  },
+  {
+   "id": "G14",
+   "command": "git worktree remove --forc w",
+   "rule": "git-worktree-remove-force"
+  },
+  {
+   "id": "G14",
+   "command": "git worktree remove --force w",
+   "rule": "git-worktree-remove-force"
+  },
+  {
+   "id": "G16",
+   "command": "git branch --d -f old",
+   "rule": "git-branch-force-delete"
+  },
+  {
+   "id": "G16",
+   "command": "git branch --de -f old",
+   "rule": "git-branch-force-delete"
+  },
+  {
+   "id": "G16",
+   "command": "git branch --del -f old",
+   "rule": "git-branch-force-delete"
+  },
+  {
+   "id": "G16",
+   "command": "git branch --dele -f old",
+   "rule": "git-branch-force-delete"
+  },
+  {
+   "id": "G16",
+   "command": "git branch --delet -f old",
+   "rule": "git-branch-force-delete"
+  },
+  {
+   "id": "G16",
+   "command": "git branch --delete -f old",
+   "rule": "git-branch-force-delete"
+  },
+  {
+   "id": "G16",
+   "command": "git branch --forc -d old",
+   "rule": "git-branch-force-delete"
+  },
+  {
+   "id": "G16",
+   "command": "git branch --force -d old",
+   "rule": "git-branch-force-delete"
+  },
+  {
+   "id": "G18",
+   "command": "git tag --d v1",
+   "rule": "git-tag-delete"
+  },
+  {
+   "id": "G18",
+   "command": "git tag --de v1",
+   "rule": "git-tag-delete"
+  },
+  {
+   "id": "G18",
+   "command": "git tag --del v1",
+   "rule": "git-tag-delete"
+  },
+  {
+   "id": "G18",
+   "command": "git tag --dele v1",
+   "rule": "git-tag-delete"
+  },
+  {
+   "id": "G18",
+   "command": "git tag --delet v1",
+   "rule": "git-tag-delete"
+  },
+  {
+   "id": "G18",
+   "command": "git tag --delete v1",
+   "rule": "git-tag-delete"
+  },
+  {
+   "id": "G19",
+   "command": "git update-ref --d refs/heads/b",
+   "rule": "git-ref-delete"
+  },
+  {
+   "id": "G19",
+   "command": "git update-ref --de refs/heads/b",
+   "rule": "git-ref-delete"
+  },
+  {
+   "id": "G19",
+   "command": "git update-ref --s",
+   "rule": "git-ref-delete"
+  },
+  {
+   "id": "G19",
+   "command": "git update-ref --st",
+   "rule": "git-ref-delete"
+  },
+  {
+   "id": "G19",
+   "command": "git update-ref --std",
+   "rule": "git-ref-delete"
+  },
+  {
+   "id": "G19",
+   "command": "git update-ref --stdi",
+   "rule": "git-ref-delete"
+  },
+  {
+   "id": "G19",
+   "command": "git update-ref --stdin",
+   "rule": "git-ref-delete"
+  },
+  {
+   "id": "G23",
+   "command": "git refs migrate --no-r --ref-format=reftable",
+   "rule": "git-reflog-expire"
+  },
+  {
+   "id": "G23",
+   "command": "git refs migrate --no-re --ref-format=reftable",
+   "rule": "git-reflog-expire"
+  },
+  {
+   "id": "G23",
+   "command": "git refs migrate --no-ref --ref-format=reftable",
+   "rule": "git-reflog-expire"
+  },
+  {
+   "id": "G23",
+   "command": "git refs migrate --no-refl --ref-format=reftable",
+   "rule": "git-reflog-expire"
+  },
+  {
+   "id": "G23",
+   "command": "git refs migrate --no-reflo --ref-format=reftable",
+   "rule": "git-reflog-expire"
+  },
+  {
+   "id": "G23",
+   "command": "git refs migrate --no-reflog --ref-format=reftable",
+   "rule": "git-reflog-expire"
+  },
+  {
+   "id": "G25",
+   "command": "git reflog expire --expire=now --all",
+   "rule": "git-reflog-expire"
+  },
+  {
+   "id": "G25",
+   "command": "git reflog expire --expire=now --all",
+   "rule": "git-reflog-expire"
+  },
+  {
+   "id": "G25",
+   "command": "git reflog expire --expire-=now --all",
+   "rule": "git-reflog-expire"
+  },
+  {
+   "id": "G25",
+   "command": "git reflog expire --expire-u=now --all",
+   "rule": "git-reflog-expire"
+  },
+  {
+   "id": "G25",
+   "command": "git reflog expire --expire-un=now --all",
+   "rule": "git-reflog-expire"
+  },
+  {
+   "id": "G25",
+   "command": "git reflog expire --expire-unr=now --all",
+   "rule": "git-reflog-expire"
+  },
+  {
+   "id": "G25",
+   "command": "git reflog expire --expire-unre=now --all",
+   "rule": "git-reflog-expire"
+  },
+  {
+   "id": "G25",
+   "command": "git reflog expire --expire-unrea=now --all",
+   "rule": "git-reflog-expire"
+  },
+  {
+   "id": "G25",
+   "command": "git reflog expire --expire-unreac=now --all",
+   "rule": "git-reflog-expire"
+  },
+  {
+   "id": "G25",
+   "command": "git reflog expire --expire-unreach=now --all",
+   "rule": "git-reflog-expire"
+  },
+  {
+   "id": "G25",
+   "command": "git reflog expire --expire-unreacha=now --all",
+   "rule": "git-reflog-expire"
+  },
+  {
+   "id": "G25",
+   "command": "git reflog expire --expire-unreachab=now --all",
+   "rule": "git-reflog-expire"
+  },
+  {
+   "id": "G25",
+   "command": "git reflog expire --expire-unreachabl=now --all",
+   "rule": "git-reflog-expire"
+  },
+  {
+   "id": "G25",
+   "command": "git reflog expire --expire-unreachable=now --all",
+   "rule": "git-reflog-expire"
+  },
+  {
+   "id": "G26",
+   "command": "git gc --p=now",
+   "rule": "git-objects-prune"
+  },
+  {
+   "id": "G26",
+   "command": "git gc --pr=now",
+   "rule": "git-objects-prune"
+  },
+  {
+   "id": "G26",
+   "command": "git gc --pru=now",
+   "rule": "git-objects-prune"
+  },
+  {
+   "id": "G26",
+   "command": "git gc --prun=now",
+   "rule": "git-objects-prune"
+  },
+  {
+   "id": "G26",
+   "command": "git gc --prune=now",
+   "rule": "git-objects-prune"
+  },
+  {
+   "id": "G28",
+   "command": "git push --force origin main",
+   "rule": "git-force-push"
+  },
+  {
+   "id": "G28",
+   "command": "git push --force origin main",
+   "rule": "git-force-push"
+  },
+  {
+   "id": "G28",
+   "command": "git push --force-w origin main",
+   "rule": "git-force-push"
+  },
+  {
+   "id": "G28",
+   "command": "git push --force-wi origin main",
+   "rule": "git-force-push"
+  },
+  {
+   "id": "G28",
+   "command": "git push --force-wit origin main",
+   "rule": "git-force-push"
+  },
+  {
+   "id": "G28",
+   "command": "git push --force-with origin main",
+   "rule": "git-force-push"
+  },
+  {
+   "id": "G28",
+   "command": "git push --force-with- origin main",
+   "rule": "git-force-push"
+  },
+  {
+   "id": "G28",
+   "command": "git push --force-with-l origin main",
+   "rule": "git-force-push"
+  },
+  {
+   "id": "G28",
+   "command": "git push --force-with-le origin main",
+   "rule": "git-force-push"
+  },
+  {
+   "id": "G28",
+   "command": "git push --force-with-lea origin main",
+   "rule": "git-force-push"
+  },
+  {
+   "id": "G28",
+   "command": "git push --force-with-leas origin main",
+   "rule": "git-force-push"
+  },
+  {
+   "id": "G28",
+   "command": "git push --force-with-lease origin main",
+   "rule": "git-force-push"
+  },
+  {
+   "id": "G29",
+   "command": "git push --de origin b",
+   "rule": "git-push-delete"
+  },
+  {
+   "id": "G29",
+   "command": "git push --del origin b",
+   "rule": "git-push-delete"
+  },
+  {
+   "id": "G29",
+   "command": "git push --dele origin b",
+   "rule": "git-push-delete"
+  },
+  {
+   "id": "G29",
+   "command": "git push --delet origin b",
+   "rule": "git-push-delete"
+  },
+  {
+   "id": "G29",
+   "command": "git push --delete origin b",
+   "rule": "git-push-delete"
+  },
+  {
+   "id": "G29",
+   "command": "git push --m origin",
+   "rule": "git-push-delete"
+  },
+  {
+   "id": "G29",
+   "command": "git push --mi origin",
+   "rule": "git-push-delete"
+  },
+  {
+   "id": "G29",
+   "command": "git push --mir origin",
+   "rule": "git-push-delete"
+  },
+  {
+   "id": "G29",
+   "command": "git push --mirr origin",
+   "rule": "git-push-delete"
+  },
+  {
+   "id": "G29",
+   "command": "git push --mirro origin",
+   "rule": "git-push-delete"
+  },
+  {
+   "id": "G29",
+   "command": "git push --mirror origin",
+   "rule": "git-push-delete"
+  },
+  {
+   "id": "G29",
+   "command": "git push --pru origin",
+   "rule": "git-push-delete"
+  },
+  {
+   "id": "G29",
+   "command": "git push --prun origin",
+   "rule": "git-push-delete"
+  },
+  {
+   "id": "G29",
+   "command": "git push --prune origin",
+   "rule": "git-push-delete"
+  }
+ ]
+}

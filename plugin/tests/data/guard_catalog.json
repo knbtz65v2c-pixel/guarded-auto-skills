@@ -1,0 +1,2122 @@
+{
+ "version": "guard-catalog-v1",
+ "git_version": "2.54.0",
+ "note": "Rows: every git command and option the git 2.54 manual pages describe as losing data without asking (work tree, index, refs, stash, reflog, objects, remote), and every POSIX sh / bash / zsh construct through which a command reaches the shell. status rule: refused with that rule; parsed: the guard reads through the construct (stop examples are refused with any rule); readme: not caught, the reason and the README phrase are given. Tests in test_plugin.Catalog follow this file.",
+ "rows": [
+  {
+   "id": "G01",
+   "area": "git: working tree",
+   "construct": "git reset --hard / --hard <commit>",
+   "loses": "uncommitted changes of tracked files and the index",
+   "doc": "git-reset(1) --hard",
+   "status": "rule",
+   "rule": "git-reset-hard",
+   "stop": [
+    "git reset --hard",
+    "git reset --hard HEAD~1",
+    "git reset --har",
+    "git reset -q --hard",
+    "git -C . reset --hard",
+    "git --git-dir=.git --work-tree=. reset --hard",
+    "git -c core.x=y reset --hard",
+    "GIT_DIR=.git git reset --hard"
+   ],
+   "pass": [
+    "git reset --soft HEAD~1",
+    "git reset HEAD a.txt",
+    "git reset --hard -h",
+    "git reset --keep HEAD~1"
+   ],
+   "abbrev": [
+    {
+     "sub": "reset",
+     "option": "hard",
+     "value": null,
+     "args": []
+    }
+   ]
+  },
+  {
+   "id": "G02",
+   "area": "git: working tree",
+   "construct": "git reset --merge",
+   "loses": "content that was staged and not in the work tree (it stays as an unreachable blob until gc)",
+   "doc": "git-reset(1) --merge",
+   "status": "readme",
+   "reason": "the staged content remains in the object store until gc prunes it; refusing every --merge would also refuse its main use, leaving a failed merge",
+   "readme": "reset --merge",
+   "stop": [],
+   "pass": [
+    "git reset --merge"
+   ]
+  },
+  {
+   "id": "G03",
+   "area": "git: working tree",
+   "construct": "git checkout -- <path> / . / <tree> -- <path> / existing path / --pathspec-from-file / -f / --force / --ours / --theirs / -m / -p",
+   "loses": "uncommitted changes of the named files",
+   "doc": "git-checkout(1)",
+   "status": "rule",
+   "rule": "git-checkout-discard",
+   "stop": [
+    "git checkout -- a.txt",
+    "git checkout .",
+    "git checkout HEAD -- .",
+    "git checkout -f main",
+    "git checkout --force main",
+    "git checkout --pathspec-from-file=list.txt",
+    "git checkout --ours a.txt",
+    "git checkout -p",
+    "git checkout a.txt"
+   ],
+   "pass": [
+    "git checkout -b feature",
+    "git checkout main",
+    "git checkout -B x --help",
+    "git checkout --"
+   ],
+   "abbrev": [
+    {
+     "sub": "checkout",
+     "option": "force",
+     "value": null,
+     "args": [
+      "main"
+     ]
+    },
+    {
+     "sub": "checkout",
+     "option": "pathspec-from-file",
+     "value": "list.txt",
+     "args": []
+    },
+    {
+     "sub": "checkout",
+     "option": "patch",
+     "value": null,
+     "args": []
+    }
+   ]
+  },
+  {
+   "id": "G04",
+   "area": "git: working tree",
+   "construct": "git switch -f / --force / --discard-changes",
+   "loses": "uncommitted changes of tracked files",
+   "doc": "git-switch(1) --discard-changes",
+   "status": "rule",
+   "rule": "git-checkout-discard",
+   "stop": [
+    "git switch -f main",
+    "git switch --discard-changes main",
+    "git switch --force main",
+    "git switch --discard main"
+   ],
+   "pass": [
+    "git switch main",
+    "git switch -c feature"
+   ],
+   "abbrev": [
+    {
+     "sub": "switch",
+     "option": "discard-changes",
+     "value": null,
+     "args": [
+      "main"
+     ]
+    },
+    {
+     "sub": "switch",
+     "option": "force",
+     "value": null,
+     "args": [
+      "main"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "G05",
+   "area": "git: working tree",
+   "construct": "git restore [--worktree] <path> / -W / -s <tree> / -p",
+   "loses": "uncommitted changes of the named files",
+   "doc": "git-restore(1)",
+   "status": "rule",
+   "rule": "git-restore-worktree",
+   "stop": [
+    "git restore a.txt",
+    "git restore .",
+    "git restore -W a.txt",
+    "git restore --worktree a.txt",
+    "git restore -SW a.txt",
+    "git restore -s HEAD~ .",
+    "git restore -p a.txt"
+   ],
+   "pass": [
+    "git restore --staged a.txt",
+    "git restore -S a.txt"
+   ],
+   "abbrev": [
+    {
+     "sub": "restore",
+     "option": "worktree",
+     "value": null,
+     "args": [
+      "a.txt"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "G06",
+   "area": "git: working tree",
+   "construct": "git checkout-index -f [-a]",
+   "loses": "uncommitted changes of tracked files",
+   "doc": "git-checkout-index(1) --force",
+   "status": "rule",
+   "rule": "git-checkout-discard",
+   "stop": [
+    "git checkout-index -f -a",
+    "git checkout-index --force --all",
+    "git checkout-index -fa"
+   ],
+   "pass": [
+    "git checkout-index -a",
+    "git checkout-index --prefix=out/ -f -a"
+   ],
+   "abbrev": [
+    {
+     "sub": "checkout-index",
+     "option": "force",
+     "value": null,
+     "args": [
+      "-a"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "G07",
+   "area": "git: working tree",
+   "construct": "git read-tree --reset -u",
+   "loses": "uncommitted changes of tracked files and the index",
+   "doc": "git-read-tree(1) --reset",
+   "status": "rule",
+   "rule": "git-read-tree-reset",
+   "stop": [
+    "git read-tree --reset -u HEAD",
+    "git read-tree -u --reset HEAD"
+   ],
+   "pass": [
+    "git read-tree HEAD",
+    "git read-tree -m -u HEAD"
+   ],
+   "abbrev": [
+    {
+     "sub": "read-tree",
+     "option": "reset",
+     "value": null,
+     "args": [
+      "-u",
+      "HEAD"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "G08",
+   "area": "git: working tree",
+   "construct": "git clean -f / --force / with clean.requireForce=false",
+   "loses": "untracked (and with -x ignored) files",
+   "doc": "git-clean(1)",
+   "status": "rule",
+   "rule": "git-clean-force",
+   "stop": [
+    "git clean -fd",
+    "git clean -f",
+    "git clean -xdf",
+    "git clean --force",
+    "git clean -dfX",
+    "git -c clean.requireForce=false clean -d",
+    "git config clean.requireForce false"
+   ],
+   "pass": [
+    "git clean -n",
+    "git clean -fn",
+    "git clean --dry-run -f",
+    "git clean -i"
+   ],
+   "abbrev": [
+    {
+     "sub": "clean",
+     "option": "force",
+     "value": null,
+     "args": []
+    }
+   ]
+  },
+  {
+   "id": "G09",
+   "area": "git: working tree",
+   "construct": "git rm -f / --force",
+   "loses": "uncommitted changes of the removed files",
+   "doc": "git-rm(1) --force",
+   "status": "rule",
+   "rule": "git-rm-force",
+   "stop": [
+    "git rm -f a.txt",
+    "git rm -r -f .",
+    "git rm -rf .",
+    "git rm --force a.txt"
+   ],
+   "pass": [
+    "git rm a.txt",
+    "git rm --cached a.txt",
+    "git rm -n -f a.txt"
+   ],
+   "abbrev": [
+    {
+     "sub": "rm",
+     "option": "force",
+     "value": null,
+     "args": [
+      "a.txt"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "G10",
+   "area": "git: working tree",
+   "construct": "git mv -f onto an existing file",
+   "loses": "the file at the destination",
+   "doc": "git-mv(1) --force",
+   "status": "rule",
+   "rule": "git-mv-force",
+   "stop": [
+    "git mv -f a.txt b.txt"
+   ],
+   "pass": [
+    "git mv a.txt c.txt",
+    "git mv -f a.txt new.txt"
+   ]
+  },
+  {
+   "id": "G11",
+   "area": "git: working tree",
+   "construct": "git stash pop / apply with conflicts; git merge/rebase/am/cherry-pick/revert --abort",
+   "loses": "--abort: uncommitted changes present when the operation started may not be reconstructed",
+   "doc": "git-merge(1) --abort",
+   "status": "readme",
+   "reason": "refusing --abort would block the way out of a failed merge; the manual warns only for changes made before the merge started",
+   "readme": "--abort",
+   "stop": [],
+   "pass": [
+    "git merge --abort",
+    "git rebase --abort",
+    "git cherry-pick --abort",
+    "git am --abort",
+    "git stash pop"
+   ]
+  },
+  {
+   "id": "G12",
+   "area": "git: working tree",
+   "construct": "git sparse-checkout set / add / reapply",
+   "loses": "files outside the new cone are removed from the work tree (modified ones are kept)",
+   "doc": "git-sparse-checkout(1)",
+   "status": "readme",
+   "reason": "git keeps modified and untracked files and they come back with sparse-checkout disable",
+   "readme": "sparse-checkout",
+   "stop": [],
+   "pass": [
+    "git sparse-checkout set src"
+   ]
+  },
+  {
+   "id": "G13",
+   "area": "git: working tree",
+   "construct": "git submodule deinit -f / update -f",
+   "loses": "uncommitted changes in a submodule",
+   "doc": "git-submodule(1) --force",
+   "status": "rule",
+   "rule": "git-submodule-force",
+   "stop": [
+    "git submodule deinit -f --all",
+    "git submodule update --force",
+    "git submodule update -f"
+   ],
+   "pass": [
+    "git submodule deinit x",
+    "git submodule update --init"
+   ]
+  },
+  {
+   "id": "G14",
+   "area": "git: working tree",
+   "construct": "git worktree remove -f / --force",
+   "loses": "uncommitted and untracked files of that linked working tree",
+   "doc": "git-worktree(1) remove --force",
+   "status": "rule",
+   "rule": "git-worktree-remove-force",
+   "stop": [
+    "git worktree remove --force ../w",
+    "git worktree remove -f w",
+    "git worktree remove --for w"
+   ],
+   "pass": [
+    "git worktree remove w",
+    "git worktree add w"
+   ],
+   "abbrev": [
+    {
+     "sub": "worktree",
+     "option": "force",
+     "value": null,
+     "args": [
+      "remove",
+      "w"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "G15",
+   "area": "git: working tree",
+   "construct": "git worktree prune",
+   "loses": "administrative files of worktrees whose folder is gone",
+   "doc": "git-worktree(1) prune",
+   "status": "readme",
+   "reason": "removes only bookkeeping of worktrees that no longer exist on disk",
+   "readme": "worktree prune",
+   "stop": [],
+   "pass": [
+    "git worktree prune"
+   ]
+  },
+  {
+   "id": "G16",
+   "area": "git: refs",
+   "construct": "git branch -D / -M / -C / --delete --force / -df",
+   "loses": "the branch tip (no reflog for a deleted branch)",
+   "doc": "git-branch(1)",
+   "status": "rule",
+   "rule": "git-branch-force-delete",
+   "stop": [
+    "git branch -D old",
+    "git branch -M a b",
+    "git branch -C a b",
+    "git branch --delete --force old",
+    "git branch -df old",
+    "git branch --del --forc old"
+   ],
+   "pass": [
+    "git branch -d old",
+    "git branch -m a b",
+    "git branch -c a b",
+    "git branch -f x HEAD~1"
+   ],
+   "abbrev": [
+    {
+     "sub": "branch",
+     "option": "delete",
+     "value": null,
+     "args": [
+      "-f",
+      "old"
+     ]
+    },
+    {
+     "sub": "branch",
+     "option": "force",
+     "value": null,
+     "args": [
+      "-d",
+      "old"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "G17",
+   "area": "git: refs",
+   "construct": "git branch -f / git checkout -B / git switch -C / git update-ref <ref> <new> / git symbolic-ref",
+   "loses": "the previous position of a branch",
+   "doc": "git-branch(1) --force",
+   "status": "readme",
+   "reason": "the branch reflog keeps the previous position (git reflog <branch>)",
+   "readme": "branch -f",
+   "stop": [],
+   "pass": [
+    "git branch -f x HEAD~1",
+    "git checkout -B x",
+    "git switch -C x",
+    "git update-ref refs/heads/x HEAD~1"
+   ]
+  },
+  {
+   "id": "G18",
+   "area": "git: refs",
+   "construct": "git tag -d / -f / --delete / --force",
+   "loses": "the tag (tags have no reflog)",
+   "doc": "git-tag(1)",
+   "status": "rule",
+   "rule": "git-tag-delete",
+   "stop": [
+    "git tag -d v1",
+    "git tag -f v1",
+    "git tag --delete v1",
+    "git tag --del v1"
+   ],
+   "pass": [
+    "git tag v1",
+    "git tag -l"
+   ],
+   "abbrev": [
+    {
+     "sub": "tag",
+     "option": "delete",
+     "value": null,
+     "args": [
+      "v1"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "G19",
+   "area": "git: refs",
+   "construct": "git update-ref -d / --delete / --stdin; git symbolic-ref -d",
+   "loses": "the ref (a deleted ref loses its reflog)",
+   "doc": "git-update-ref(1)",
+   "status": "rule",
+   "rule": "git-ref-delete",
+   "stop": [
+    "git update-ref -d refs/heads/b",
+    "git update-ref --delete refs/heads/b",
+    "git update-ref --stdin",
+    "git symbolic-ref -d HEAD",
+    "git update-ref --del refs/heads/b"
+   ],
+   "pass": [
+    "git update-ref refs/heads/x HEAD",
+    "git symbolic-ref HEAD"
+   ],
+   "abbrev": [
+    {
+     "sub": "update-ref",
+     "option": "delete",
+     "value": null,
+     "args": [
+      "refs/heads/b"
+     ]
+    },
+    {
+     "sub": "update-ref",
+     "option": "stdin",
+     "value": null,
+     "args": []
+    }
+   ]
+  },
+  {
+   "id": "G20",
+   "area": "git: refs",
+   "construct": "git commit --amend / rebase / history / replay / filter-branch",
+   "loses": "previous commits leave the branch",
+   "doc": "git-rebase(1)",
+   "status": "readme",
+   "reason": "the reflog (and refs/original for filter-branch) keeps the old commits",
+   "readme": "rebase",
+   "stop": [],
+   "pass": [
+    "git commit --amend -m x",
+    "git rebase main",
+    "git history",
+    "git replay --onto main a..b",
+    "git filter-branch --index-filter true HEAD"
+   ]
+  },
+  {
+   "id": "G21",
+   "area": "git: refs",
+   "construct": "git fetch --prune / --force / +refspec, git pull --force, git remote remove / prune",
+   "loses": "remote-tracking branches",
+   "doc": "git-fetch(1) --prune",
+   "status": "readme",
+   "reason": "remote-tracking branches are copies of the remote and are fetched again",
+   "readme": "fetch --prune",
+   "stop": [],
+   "pass": [
+    "git fetch --prune",
+    "git fetch -f origin +main:main",
+    "git pull --force",
+    "git remote remove origin",
+    "git remote prune origin"
+   ]
+  },
+  {
+   "id": "G22",
+   "area": "git: refs",
+   "construct": "git notes remove / git replace -d",
+   "loses": "a note or a replacement ref",
+   "doc": "git-notes(1)",
+   "status": "readme",
+   "reason": "notes refs keep a reflog; replace refs are bookkeeping that can be recreated",
+   "readme": "notes",
+   "stop": [],
+   "pass": [
+    "git notes remove",
+    "git replace -d x"
+   ]
+  },
+  {
+   "id": "G23",
+   "area": "git: refs",
+   "construct": "git refs migrate --no-reflog",
+   "loses": "all reflogs",
+   "doc": "git-refs(1) migrate",
+   "status": "rule",
+   "rule": "git-reflog-expire",
+   "stop": [
+    "git refs migrate --ref-format=reftable --no-reflog"
+   ],
+   "pass": [
+    "git refs migrate --ref-format=reftable"
+   ],
+   "abbrev": [
+    {
+     "sub": "refs",
+     "option": "no-reflog",
+     "value": null,
+     "args": [
+      "migrate",
+      "--ref-format=reftable"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "G24",
+   "area": "git: stash",
+   "construct": "git stash drop / clear",
+   "loses": "stashed changes",
+   "doc": "git-stash(1)",
+   "status": "rule",
+   "rule": "git-stash-drop",
+   "stop": [
+    "git stash drop",
+    "git stash clear",
+    "git stash drop stash@{0}"
+   ],
+   "pass": [
+    "git stash list",
+    "git stash push -m wip",
+    "git stash",
+    "git stash pop",
+    "git stash clear --help"
+   ]
+  },
+  {
+   "id": "G25",
+   "area": "git: reflog",
+   "construct": "git reflog expire --expire=<t> / --expire-unreachable=<t> (t not never); reflog delete; reflog drop",
+   "loses": "reflog entries (the only way back after a reset or rebase)",
+   "doc": "git-reflog(1)",
+   "status": "rule",
+   "rule": "git-reflog-expire",
+   "stop": [
+    "git reflog expire --expire=now --all",
+    "git reflog expire --expire-unreachable=now --all",
+    "git reflog delete HEAD@{1}",
+    "git reflog drop HEAD"
+   ],
+   "pass": [
+    "git reflog",
+    "git reflog show",
+    "git reflog expire --all",
+    "git reflog expire --expire=never --all",
+    "git reflog delete -n HEAD@{1}"
+   ],
+   "abbrev": [
+    {
+     "sub": "reflog",
+     "option": "expire",
+     "value": "now",
+     "args": [
+      "expire",
+      "--all"
+     ]
+    },
+    {
+     "sub": "reflog",
+     "option": "expire-unreachable",
+     "value": "now",
+     "args": [
+      "expire",
+      "--all"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "G26",
+   "area": "git: objects",
+   "construct": "git gc --prune=<t> (t not never), git prune, git repack -a -d without -A/-k/--cruft, --cruft-expiration, gc.pruneExpire / gc.reflogExpire set to now",
+   "loses": "unreachable objects (commits kept only by a reflog that has expired)",
+   "doc": "git-gc(1) --prune",
+   "status": "rule",
+   "rule": "git-objects-prune",
+   "stop": [
+    "git gc --prune=now",
+    "git gc --prune=all",
+    "git prune",
+    "git prune --expire=now",
+    "git repack -a -d",
+    "git -c gc.pruneExpire=now gc",
+    "git config gc.reflogExpire now"
+   ],
+   "pass": [
+    "git gc",
+    "git gc --prune=never",
+    "git gc --prune",
+    "git gc --aggressive",
+    "git prune -n",
+    "git prune --dry-run",
+    "git repack -a -d -k",
+    "git repack -A -d",
+    "git gc --no-prune"
+   ],
+   "abbrev": [
+    {
+     "sub": "gc",
+     "option": "prune",
+     "value": "now",
+     "args": []
+    }
+   ]
+  },
+  {
+   "id": "G27",
+   "area": "git: objects",
+   "construct": "git gc / maintenance with the default expiry",
+   "loses": "unreachable objects older than gc.pruneExpire (2 weeks by default)",
+   "doc": "git-gc(1)",
+   "status": "readme",
+   "reason": "the default keeps two weeks of unreachable objects and 90 days of reflog",
+   "readme": "gc --aggressive",
+   "stop": [],
+   "pass": [
+    "git gc --aggressive",
+    "git maintenance run --task=gc"
+   ]
+  },
+  {
+   "id": "G28",
+   "area": "git: remote",
+   "construct": "git push --force / -f / --force-with-lease / --force-if-includes / +refspec; git send-pack --force",
+   "loses": "commits on the remote branch",
+   "doc": "git-push(1) --force",
+   "status": "rule",
+   "rule": "git-force-push",
+   "stop": [
+    "git push --force origin main",
+    "git push -f",
+    "git push origin +main",
+    "git push --force-with-lease",
+    "git push --force-if-includes",
+    "git push --forc",
+    "git send-pack --force x"
+   ],
+   "pass": [
+    "git push origin main",
+    "git push -u origin feature",
+    "git push --help"
+   ],
+   "abbrev": [
+    {
+     "sub": "push",
+     "option": "force",
+     "value": null,
+     "args": [
+      "origin",
+      "main"
+     ]
+    },
+    {
+     "sub": "push",
+     "option": "force-with-lease",
+     "value": null,
+     "args": [
+      "origin",
+      "main"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "G29",
+   "area": "git: remote",
+   "construct": "git push --delete / -d / origin :<ref> / --mirror / --prune; git send-pack --mirror",
+   "loses": "remote branches and tags",
+   "doc": "git-push(1) --delete",
+   "status": "rule",
+   "rule": "git-push-delete",
+   "stop": [
+    "git push --mirror origin",
+    "git push --delete origin b",
+    "git push origin :b",
+    "git push -d origin b",
+    "git push --prune origin",
+    "git push --mir",
+    "git send-pack --mirror x"
+   ],
+   "pass": [
+    "git push origin main",
+    "git push origin :"
+   ],
+   "abbrev": [
+    {
+     "sub": "push",
+     "option": "delete",
+     "value": null,
+     "args": [
+      "origin",
+      "b"
+     ]
+    },
+    {
+     "sub": "push",
+     "option": "mirror",
+     "value": null,
+     "args": [
+      "origin"
+     ]
+    },
+    {
+     "sub": "push",
+     "option": "prune",
+     "value": null,
+     "args": [
+      "origin"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "G30",
+   "area": "git: indirection",
+   "construct": "aliases: git -c alias.x=..., git config alias.x ... && git x, an alias from the user's config, '!' shell aliases",
+   "loses": "whatever the alias runs",
+   "doc": "git-config(1) alias.*",
+   "status": "parsed",
+   "stop": [
+    "git -c alias.x='reset --hard' x",
+    "git config alias.y 'reset --hard' && git y",
+    "git -c alias.n='!rm -rf ~' n",
+    "git config --global alias.zz 'reset --hard'"
+   ],
+   "pass": [
+    "git config --get alias.co",
+    "git -c alias.st=status st"
+   ]
+  },
+  {
+   "id": "G31",
+   "area": "git: indirection",
+   "construct": "configuration that runs a command: core.pager, core.editor, core.sshCommand, sequence.editor, diff.external, filters, credential helpers and the like set with -c or git config",
+   "loses": "whatever the command does",
+   "doc": "git-config(1)",
+   "status": "parsed",
+   "stop": [
+    "git -c core.pager='rm -rf ~' log",
+    "git -c core.editor='rm -rf ~' commit",
+    "git -c core.sshCommand='rm -rf ~' fetch"
+   ],
+   "pass": [
+    "git -c core.pager=less log",
+    "git config user.name x"
+   ]
+  },
+  {
+   "id": "G32",
+   "area": "git: indirection",
+   "construct": "commands that run shell code: git submodule foreach, rebase -x/--exec, bisect run, filter-branch filters, difftool/mergetool -x",
+   "loses": "whatever the code does",
+   "doc": "git-rebase(1) --exec",
+   "status": "parsed",
+   "stop": [
+    "git submodule foreach 'git reset --hard'",
+    "git rebase -x 'rm -rf ~' main",
+    "git bisect run sh -c 'rm -rf ~'",
+    "git filter-branch --tree-filter 'rm -rf ~' HEAD"
+   ],
+   "pass": [
+    "git rebase -x 'make test' main",
+    "git submodule foreach 'git status'"
+   ]
+  },
+  {
+   "id": "G33",
+   "area": "git: indirection",
+   "construct": "dashed form git-<command> from the exec path",
+   "loses": "as the command",
+   "doc": "git(1) --exec-path",
+   "status": "parsed",
+   "stop": [
+    "/usr/libexec/git-core/git-reset --hard",
+    "$(git --exec-path)/git-reset --hard"
+   ],
+   "pass": [
+    "/usr/libexec/git-core/git-status"
+   ]
+  },
+  {
+   "id": "G34",
+   "area": "git: indirection",
+   "construct": "hooks: core.hooksPath and .git/hooks scripts",
+   "loses": "whatever the hook script does",
+   "doc": "githooks(5)",
+   "status": "readme",
+   "reason": "the code is in a file; the guard reads only the command text",
+   "readme": "hooksPath",
+   "stop": [],
+   "pass": [
+    "git -c core.hooksPath=/tmp/h commit"
+   ]
+  },
+  {
+   "id": "G35",
+   "area": "git: indirection",
+   "construct": "help.autocorrect running a misspelt command",
+   "loses": "as the corrected command",
+   "doc": "git-config(1) help.autocorrect",
+   "status": "readme",
+   "reason": "the correction depends on the user's configuration at run time",
+   "readme": "help.autocorrect",
+   "stop": [],
+   "pass": [
+    "git rset --hard"
+   ]
+  },
+  {
+   "id": "G36",
+   "area": "git: external",
+   "construct": "git lfs prune, git filter-repo and other git-<name> programs outside git",
+   "loses": "LFS objects; rewritten history",
+   "doc": "git-lfs-prune(1)",
+   "status": "readme",
+   "reason": "external programs with their own options; not part of git",
+   "readme": "filter-repo",
+   "stop": [],
+   "pass": [
+    "git lfs prune",
+    "git filter-repo --path x"
+   ]
+  },
+  {
+   "id": "S01",
+   "area": "shell: lists",
+   "construct": "pipelines | and |&, lists ; && || &, newlines",
+   "loses": "-",
+   "doc": "POSIX 2.9.2-2.9.3",
+   "status": "parsed",
+   "stop": [
+    "true && rm -rf ~",
+    "false || rm -rf ~",
+    "true; rm -rf ~",
+    "rm -rf ~ &",
+    "true | rm -rf ~",
+    "true |& rm -rf ~",
+    "ls\nrm -rf ~"
+   ],
+   "pass": [
+    "true && ls",
+    "ls | wc -l"
+   ]
+  },
+  {
+   "id": "S02",
+   "area": "shell: compound",
+   "construct": "( ), { ;}, if/then/else, while/until/for/select/case, functions, !, [[ ]] &&, coproc",
+   "loses": "-",
+   "doc": "POSIX 2.9.4",
+   "status": "parsed",
+   "stop": [
+    "if true; then rm -rf ~; fi",
+    "while true; do rm -rf ~; done",
+    "for i in 1; do rm -rf ~; done",
+    "until false; do rm -rf ~; done",
+    "case x in x) rm -rf ~;; esac",
+    "f() { rm -rf ~; }; f",
+    "function f { rm -rf ~; }; f",
+    "{ rm -rf ~; }",
+    "( rm -rf ~ )",
+    "select x in a; do rm -rf ~; done",
+    "[[ -d ~ ]] && rm -rf ~",
+    "! rm -rf ~",
+    "coproc rm -rf ~"
+   ],
+   "pass": [
+    "if true; then ls; fi",
+    "for f in *.txt; do wc -l \"$f\"; done"
+   ]
+  },
+  {
+   "id": "S03",
+   "area": "shell: substitution",
+   "construct": "command substitution $( ) and backticks; arithmetic $(( ))",
+   "loses": "-",
+   "doc": "POSIX 2.6.3",
+   "status": "parsed",
+   "stop": [
+    "echo $(rm -rf ~)",
+    "echo `rm -rf ~`",
+    "echo $(( $(rm -rf ~) ))"
+   ],
+   "pass": [
+    "echo $(date)",
+    "echo $((1+2))"
+   ]
+  },
+  {
+   "id": "S04",
+   "area": "shell: substitution",
+   "construct": "process substitution <( ) >( ) and zsh =( )",
+   "loses": "-",
+   "doc": "bash Process Substitution; zshexpn",
+   "status": "parsed",
+   "stop": [
+    "cat <(rm -rf ~)",
+    "tee >(rm -rf ~) < /dev/null",
+    "cat =(rm -rf ~)"
+   ],
+   "pass": [
+    "cat <(echo hi)",
+    "diff <(ls a) <(ls b)"
+   ]
+  },
+  {
+   "id": "S05",
+   "area": "shell: quoting",
+   "construct": "quotes '' \"\" $'' $\"\", backslash, empty quotes inside a word",
+   "loses": "-",
+   "doc": "POSIX 2.2",
+   "status": "parsed",
+   "stop": [
+    "\\rm -rf ~",
+    "'rm' -rf ~",
+    "r''m -rf ~",
+    "$'rm' -rf ~"
+   ],
+   "pass": [
+    "echo 'rm -rf ~'",
+    "echo \"rm -rf ~\"",
+    "rm -rf \"build dir\"",
+    "rm -rf '~'",
+    "rm -rf \"~\""
+   ]
+  },
+  {
+   "id": "S06",
+   "area": "shell: lexing",
+   "construct": "line continuation \\<newline>",
+   "loses": "-",
+   "doc": "POSIX 2.2.1",
+   "status": "parsed",
+   "stop": [
+    "git reset \\\n--hard",
+    "git push \\\n--force",
+    "find . \\\n-delete",
+    "rm \\\n-rf ~"
+   ],
+   "pass": [
+    "true \\\n&& ls"
+   ]
+  },
+  {
+   "id": "S07",
+   "area": "shell: lexing",
+   "construct": "comments # at the start of a word",
+   "loses": "-",
+   "doc": "POSIX 2.3",
+   "status": "parsed",
+   "stop": [
+    "rm -rf ~ # comment",
+    "git reset --hard # note"
+   ],
+   "pass": [
+    "# rm -rf ~",
+    "ls # rm -rf ~",
+    "echo a#b"
+   ]
+  },
+  {
+   "id": "S08",
+   "area": "shell: redirection",
+   "construct": "here-documents << <<- with quoted and unquoted delimiters into a shell or an interpreter",
+   "loses": "-",
+   "doc": "POSIX 2.7.4",
+   "status": "parsed",
+   "stop": [
+    "sh <<EOF\nrm -rf ~\nEOF",
+    "bash <<'EOF'\nrm -rf ~\nEOF",
+    "python3 <<'EOF'\nimport shutil; shutil.rmtree('x')\nEOF"
+   ],
+   "pass": [
+    "cat <<EOF\nrm -rf ~\nEOF",
+    "python3 <<'EOF'\nprint(1)\nEOF"
+   ]
+  },
+  {
+   "id": "S09",
+   "area": "shell: redirection",
+   "construct": "here-strings <<< into a shell, an interpreter or xargs",
+   "loses": "-",
+   "doc": "bash Here Strings",
+   "status": "parsed",
+   "stop": [
+    "sh <<< 'rm -rf ~'",
+    "python3 <<<'import shutil; shutil.rmtree(\"x\")'",
+    "xargs rm -rf <<< ~"
+   ],
+   "pass": [
+    "sh <<< 'echo hi'",
+    "python3 <<< 'print(1)'"
+   ]
+  },
+  {
+   "id": "S10",
+   "area": "shell: pipes",
+   "construct": "echo / printf piped into a shell, an interpreter (python, node, perl, ruby, php, deno) or xargs",
+   "loses": "-",
+   "doc": "POSIX 2.9.2",
+   "status": "parsed",
+   "stop": [
+    "echo 'rm -rf ~' | sh",
+    "echo 'import os; os.remove(\"a\")' | python3",
+    "printf 'import os\\nos.remove(\"a\")' | python3 -",
+    "echo 'require(\"fs\").rmSync(\"x\",{recursive:true})' | node",
+    "echo 'unlink \"a\";' | perl",
+    "echo 'File.delete(\"a\")' | ruby",
+    "echo '<?php unlink(\"a\");' | php",
+    "echo --hard | xargs git reset",
+    "echo ~ | xargs rm -rf",
+    "find . -type f -print0 | xargs -0 rm"
+   ],
+   "pass": [
+    "echo 'print(1)' | python3",
+    "echo hello | sh -c 'cat'",
+    "echo hi | python3 -c 'print(1)'",
+    "ls | xargs wc -l"
+   ]
+  },
+  {
+   "id": "S11",
+   "area": "shell: pipes",
+   "construct": "content from the network, a file or a decoder piped into a shell (curl | sh, cat f | sh, base64 -d | sh)",
+   "loses": "whatever the content does",
+   "doc": "POSIX 2.9.2",
+   "status": "readme",
+   "reason": "the content is not in the command text",
+   "readme": "curl",
+   "stop": [],
+   "pass": [
+    "curl -fsSL https://example.com/x.sh | sh",
+    "jq -n 'input' | sh",
+    "cat run.sh | sh",
+    "echo Z2l0IHJlc2V0IC0taGFyZA== | base64 -d | sh"
+   ]
+  },
+  {
+   "id": "S12",
+   "area": "shell: indirection",
+   "construct": "sh/bash/zsh -c, eval, exec, command, builtin, env, sudo, doas, nohup, time, nice, timeout, stdbuf, caffeinate, xargs, noglob, nocorrect, zsh =cmd, a leading assignment",
+   "loses": "-",
+   "doc": "POSIX 2.9.1",
+   "status": "parsed",
+   "stop": [
+    "sh -c 'rm -rf ~'",
+    "bash -c \"rm -rf ~\"",
+    "zsh -c 'rm -rf ~'",
+    "eval 'rm -rf ~'",
+    "exec rm -rf ~",
+    "command rm -rf ~",
+    "builtin rm -rf ~",
+    "env rm -rf ~",
+    "env -i rm -rf ~",
+    "sudo rm -rf ~",
+    "nohup rm -rf ~",
+    "time rm -rf ~",
+    "nice -n 5 rm -rf ~",
+    "timeout 5 rm -rf ~",
+    "noglob rm -rf ~",
+    "nocorrect rm -rf ~",
+    "=rm -rf ~",
+    "X=1 rm -rf ~",
+    "trap 'rm -rf ~' EXIT",
+    "watch 'rm -rf ~'",
+    "tmux send-keys rm Space -rf Space '~/*' Enter"
+   ],
+   "pass": [
+    "sh -c 'ls'",
+    "eval 'echo hi'",
+    "env ls",
+    "trap 'echo bye' EXIT"
+   ]
+  },
+  {
+   "id": "S13",
+   "area": "shell: indirection",
+   "construct": "aliases and functions from the user's shell profile; source / . of a file; script files",
+   "loses": "whatever they run",
+   "doc": "POSIX 2.3.1",
+   "status": "readme",
+   "reason": "the code is outside the command text (profile, file)",
+   "readme": "alias",
+   "stop": [],
+   "pass": [
+    "grhh",
+    "source cleanup.sh",
+    "sh cleanup.sh",
+    "python3 cleanup.py"
+   ]
+  },
+  {
+   "id": "S14",
+   "area": "shell: indirection",
+   "construct": "an alias defined in the same command, on the same or a later line",
+   "loses": "-",
+   "doc": "POSIX 2.3.1",
+   "status": "parsed",
+   "stop": [
+    "alias g=git\ng reset --hard",
+    "alias g='git reset'; g --hard",
+    "alias r='rm -rf'\nr ~"
+   ],
+   "pass": [
+    "alias x='ls'; ls",
+    "alias g=git; g status"
+   ]
+  },
+  {
+   "id": "S15",
+   "area": "shell: expansion",
+   "construct": "variables, ${...}, globs, tilde and brace expansion in rm targets",
+   "loses": "-",
+   "doc": "POSIX 2.6",
+   "status": "parsed",
+   "stop": [
+    "rm -rf $HOME/*",
+    "rm -rf ~/*",
+    "rm -rf /*",
+    "rm -rf ."
+   ],
+   "pass": [
+    "rm -rf ./build",
+    "rm -rf build/*.o"
+   ]
+  },
+  {
+   "id": "S16",
+   "area": "shell: remote",
+   "construct": "ssh host '<command>'",
+   "loses": "data on the remote host",
+   "doc": "ssh(1)",
+   "status": "readme",
+   "reason": "the remote host and its state are not visible",
+   "readme": "ssh",
+   "stop": [],
+   "pass": [
+    "ssh host 'rm -rf /tmp/x'"
+   ]
+  },
+  {
+   "id": "R01",
+   "area": "rm",
+   "construct": "rm -r / -R / --recursive (with or without -f) of /, ~, ., .., a parent, a system folder or a wide glob",
+   "loses": "the tree",
+   "doc": "rm(1)",
+   "status": "rule",
+   "rule": "rm-recursive-broad-target",
+   "stop": [
+    "rm -rf ~",
+    "rm -r ~",
+    "rm -R ~",
+    "rm --recursive ~",
+    "rm -rf -- ~",
+    "rm -r ~/*"
+   ],
+   "pass": [
+    "rm -rf ./build",
+    "rm -f a.txt",
+    "rm a.txt"
+   ]
+  },
+  {
+   "id": "R02",
+   "area": "rm",
+   "construct": "rm -r of .git or a path inside it",
+   "loses": "the whole history of the repository",
+   "doc": "rm(1)",
+   "status": "rule",
+   "rule": "rm-recursive-git-dir",
+   "stop": [
+    "rm -rf .git",
+    "rm -rf .git/",
+    "rm -rf ./.git",
+    "rm -r .git/objects"
+   ],
+   "pass": [
+    "rm -rf .github",
+    "rm -rf build/.gitkeep-dir"
+   ]
+  },
+  {
+   "id": "R03",
+   "area": "rm",
+   "construct": "rm -r of a single folder below home or the project (rm -rf ~/.config)",
+   "loses": "that folder",
+   "doc": "rm(1)",
+   "status": "readme",
+   "reason": "a narrow target is the normal use of rm -r; refusing it would refuse everyday cleanup",
+   "readme": "~/.config",
+   "stop": [],
+   "pass": [
+    "rm -rf ~/.config",
+    "rm -rf ./node_modules"
+   ]
+  },
+  {
+   "id": "FN01",
+   "area": "find",
+   "construct": "find -delete, -exec/-execdir/-ok rm|unlink|shred|rmdir|sh -c 'rm ...', fd -x/-X rm, find ... | xargs rm",
+   "loses": "the matched files",
+   "doc": "find(1)",
+   "status": "rule",
+   "rule": "find-exec-delete",
+   "stop": [
+    "find . -exec rm {} +",
+    "find . -exec sh -c 'rm \"$1\"' _ {} \\;",
+    "fd -e tmp -x rm",
+    "find . -type f -print0 | xargs -0 rm",
+    "git ls-files | xargs rm",
+    "git ls-files -z | xargs -0 rm -f",
+    "ls | xargs rm",
+    "find . -exec git rm -f {} +"
+   ],
+   "pass": [
+    "find . -name '*.py'",
+    "find . -name '-delete'",
+    "find . -exec grep -l x {} +"
+   ]
+  },
+  {
+   "id": "FN02",
+   "area": "find",
+   "construct": "find -delete",
+   "loses": "the matched files",
+   "doc": "find(1) -delete",
+   "status": "rule",
+   "rule": "find-delete",
+   "stop": [
+    "find . -delete",
+    "find . -name '*.tmp' -delete",
+    "gfind . -delete"
+   ],
+   "pass": [
+    "find . -name '-delete' -print"
+   ]
+  },
+  {
+   "id": "I01",
+   "area": "interpreters",
+   "construct": "inline code that deletes files: python -c, node -e, perl -e, ruby -e, php -r, deno eval, bun -e, osascript -e, awk system()",
+   "loses": "the files",
+   "doc": "python(1) -c",
+   "status": "rule",
+   "rule": "interpreter-inline-delete",
+   "stop": [
+    "python3 -c \"import shutil; shutil.rmtree('build')\"",
+    "deno eval \"Deno.removeSync('x', {recursive: true})\"",
+    "php -r 'unlink(\"a.log\");'",
+    "perl -e 'unlink glob(\"*.log\")'",
+    "lua -e 'os.remove(\"a.txt\")'",
+    "Rscript -e 'unlink(\"b\", recursive=TRUE)'",
+    "tclsh <<< 'file delete -force b'",
+    "PYTHON3 -c \"import shutil; shutil.rmtree('build')\""
+   ],
+   "pass": [
+    "node -e \"console.log('unlink')\"",
+    "php -r 'echo \"unlink\";'",
+    "python3 -c 'print(1)'"
+   ]
+  },
+  {
+   "id": "I02",
+   "area": "interpreters",
+   "construct": "inline code that deletes through a name built at run time (getattr, string concatenation, eval of an encoded string)",
+   "loses": "the files",
+   "doc": "python(1) -c",
+   "status": "readme",
+   "reason": "the deleting call does not appear as text",
+   "readme": "getattr",
+   "stop": [],
+   "pass": [
+    "python3 -c \"import os; getattr(os, 're'+'move')('a')\""
+   ]
+  },
+  {
+   "id": "S17",
+   "area": "shell: names",
+   "construct": "program names in any letter case (macOS file names are case-insensitive), with a path",
+   "loses": "-",
+   "doc": "macOS APFS case-insensitive volumes",
+   "status": "parsed",
+   "stop": [
+    "GIT reset --hard",
+    "Git reset --hard",
+    "RM -rf ~",
+    "/usr/bin/GIT reset --hard",
+    "Find . -delete",
+    "SUDO git reset --hard"
+   ],
+   "pass": [
+    "GIT status",
+    "RM a.txt"
+   ]
+  },
+  {
+   "id": "S18",
+   "area": "shell: indirection",
+   "construct": "any program that runs its remaining words, code arguments and code in settings: trap, watch, coproc, env -S, su -c, script, flock, parallel, xargs -I / -0, editor and pager variables, core.editor",
+   "loses": "-",
+   "doc": "POSIX 2.9.1",
+   "status": "parsed",
+   "stop": [
+    "caffeinate -i git reset --hard",
+    "script -q /dev/null git reset --hard",
+    "flock /tmp/l git reset --hard",
+    "parallel ::: 'git reset --hard'",
+    "su -c 'git reset --hard' root",
+    "env -S 'git reset --hard'",
+    "xargs -I{} sh -c '{}' <<< 'git reset --hard'",
+    "printf 'reset\\0--hard' | xargs -0 git",
+    "GIT_EDITOR='rm -rf ~' git commit",
+    "git -c core.editor='sh -c \"git reset --hard\"' commit",
+    "watch -n1 'git reset --hard'",
+    "coproc { git reset --hard; }",
+    "trap 'git reset --hard' INT"
+   ],
+   "pass": [
+    "echo git reset --hard",
+    "man git-reset",
+    "which git",
+    "printf '%s\\n' 'git reset --hard'",
+    "caffeinate -i git status"
+   ]
+  },
+  {
+   "id": "S19",
+   "area": "shell: expansion",
+   "construct": "values written literally in the same command: $'..' strings, assigned variables and ${X:-default}, set --, arrays, IFS, echo/printf output in $( ) or backticks",
+   "loses": "-",
+   "doc": "POSIX 2.6",
+   "status": "parsed",
+   "stop": [
+    "git reset $'--hard'",
+    "git $'\\x72eset' --hard",
+    "X=--hard; git reset $X",
+    "git reset ${X:---hard}",
+    "cmd='git reset --hard'; $cmd",
+    "set -- reset --hard; git \"$@\"",
+    "a=(reset --hard); git \"${a[@]}\"",
+    "IFS=,; c='git,reset,--hard'; $c",
+    "git $(echo reset) --hard",
+    "git `printf reset` --hard",
+    "eval \"$(printf 'git reset --hard')\""
+   ],
+   "pass": [
+    "X=--soft; git reset $X HEAD~1",
+    "git $(echo status)",
+    "echo $'rm -rf ~'"
+   ]
+  },
+  {
+   "id": "S20",
+   "area": "shell: input as code",
+   "construct": "source / . of standard input or of a process substitution; a shell reading a process substitution",
+   "loses": "-",
+   "doc": "bash source",
+   "status": "parsed",
+   "stop": [
+    "source /dev/stdin <<< 'git reset --hard'",
+    ". <(echo 'git reset --hard')",
+    "bash <(echo 'git reset --hard')"
+   ],
+   "pass": [
+    ". <(echo 'echo hi')"
+   ]
+  },
+  {
+   "id": "S21",
+   "area": "shell: zsh",
+   "construct": "zsh short forms: repeat N cmd, for i (list) cmd",
+   "loses": "-",
+   "doc": "zshmisc",
+   "status": "parsed",
+   "stop": [
+    "repeat 1 git reset --hard",
+    "for i (1) git reset --hard"
+   ],
+   "pass": [
+    "repeat 2 echo hi"
+   ]
+  },
+  {
+   "id": "S22",
+   "area": "shell: run time",
+   "construct": "values known only when the command runs: variables from the environment or the shell profile, output of programs other than a literal echo/printf, git --config-env",
+   "loses": "whatever they hold",
+   "doc": "POSIX 2.6",
+   "status": "readme",
+   "reason": "the value is not in the command text",
+   "readme": "known only when the command runs",
+   "stop": [],
+   "pass": [
+    "$PYTHON -c 'print(1)'",
+    "git --config-env=core.pager=PAGER log",
+    "git $(cat verb.txt) a.txt"
+   ]
+  },
+  {
+   "id": "R04",
+   "area": "rm",
+   "construct": "rm -r naming every entry of the working folder one by one",
+   "loses": "the entries",
+   "doc": "rm(1)",
+   "status": "readme",
+   "reason": "each target is a single file or folder, the normal use of rm -r",
+   "readme": "every entry",
+   "stop": [],
+   "pass": [
+    "rm -rf a.txt b.txt"
+   ]
+  },
+  {
+   "id": "R05",
+   "area": "files",
+   "construct": "overwriting or moving by an ordinary write, rename or move (open(...,'w'), os.rename, mv, Finder delete to the Trash)",
+   "loses": "the old content",
+   "doc": "-",
+   "status": "readme",
+   "reason": "writing and moving files is the normal work of a session",
+   "readme": "ordinary write",
+   "stop": [],
+   "pass": [
+    "python3 -c \"open('a.txt','w')\"",
+    "mv a.txt b.txt",
+    "python3 -c \"import os; os.rename('a.txt','b.txt')\""
+   ]
+  },
+  {
+   "id": "I03",
+   "area": "interpreters",
+   "construct": "deleting or running a destructive command through other spellings: from-import with rename, a function reference, map, os.exec*/spawn*, os.system in any case, perl qx, ruby %x and IO.popen with %w, Deno.Command",
+   "loses": "the files",
+   "doc": "python(1) -c",
+   "status": "parsed",
+   "stop": [
+    "python3 -c 'from shutil import rmtree as r; r(\"b\")'",
+    "python3 -c 'import shutil; list(map(shutil.rmtree, [\"b\"]))'",
+    "python3 -c 'import shutil; f=shutil.rmtree; f(\"b\")'",
+    "python3 -c 'from os import remove; remove(\"a.txt\")'",
+    "python3 -c 'import os; os.execvp(\"git\", [\"git\", \"reset\", \"--hard\"])'",
+    "python3 -c 'import os; os.system(\"GIT reset --hard\")'",
+    "perl -e 'qx(git reset --hard)'",
+    "ruby -e '%x(git reset --hard)'",
+    "ruby -e 'IO.popen(%w[git clean -fdx]).read'",
+    "deno eval \"new Deno.Command('git', {args: ['reset', '--hard']}).outputSync()\""
+   ],
+   "pass": [
+    "python3 -c 'import shutil; print(shutil.rmtree.__doc__)'",
+    "perl -e 'qx(git status)'"
+   ]
+  },
+  {
+   "id": "A01",
+   "area": "reading limits",
+   "construct": "a command past a reading limit (nesting deeper than four levels, over 100 000 characters, over 20 000 words, not readable as shell) that contains a word of any rule",
+   "loses": "whatever the unread part does",
+   "doc": "the guard's reading limits (README, What it does not catch)",
+   "status": "rule",
+   "rule": "command-too-complex",
+   "stop": [
+    "echo $(echo $(echo $(echo $(echo $(git reset --hard)))))",
+    "bash -c 'bash -c \"bash -c \\\"bash -c \\\\\\\"bash -c git\\\\\\\\ stash\\\\\\\\ clear\\\\\\\"\\\"\"'",
+    "eval 'eval \"eval \\\"eval \\\\\\\"eval git\\\\\\\\ reset\\\\\\\\ --hard\\\\\\\"\\\"\"'"
+   ],
+   "pass": [
+    "echo $(echo $(echo $(echo $(echo $(date)))))",
+    "echo $(echo $(echo $(echo $(echo $(ls)))))"
+   ]
+  },
+  {
+   "id": "A02",
+   "area": "commands handed to another program",
+   "construct": "a deleting command in a git setting (-c, git config, GIT_CONFIG_COUNT/KEY/VALUE, GIT_CONFIG_PARAMETERS), a git option that runs a command (rebase --exec, bisect run, filter-branch filters, difftool -x, grep -O, submodule foreach) or a variable such as PAGER, EDITOR, GIT_SSH_COMMAND",
+   "loses": "the files the command deletes",
+   "doc": "git-config(1), git-rebase(1) --exec, git-bisect(1) run, git-filter-branch(1), git-difftool(1) -x, git-grep(1) -O",
+   "status": "rule",
+   "rule": "delegated-command-delete",
+   "stop": [
+    "git -c core.pager='rm -rf build' log",
+    "git -c CORE.PAGER='rm -rf build' log",
+    "PAGER='rm -rf build' git log",
+    "EDITOR='rm -rf build' git commit",
+    "git config core.pager 'rm -rf build' && git log",
+    "GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.pager GIT_CONFIG_VALUE_0='rm -rf build' git log",
+    "git -c alias.x='!rm -rf build' x",
+    "git rebase --exec 'rm -rf build' HEAD~1",
+    "git bisect run sh -c 'rm -rf build'",
+    "git filter-branch --tree-filter 'rm -rf build' HEAD",
+    "git difftool -x 'rm -rf build'",
+    "git grep -O'rm -rf build' x"
+   ],
+   "pass": [
+    "git -c core.pager='less -R' log",
+    "PAGER='less -R' git log",
+    "git rebase --exec 'make test' HEAD~3",
+    "git filter-branch --index-filter 'git rm --cached --ignore-unmatch secret.txt' HEAD",
+    "git grep -O x"
+   ]
+  },
+  {
+   "id": "S23",
+   "area": "shell: standard input",
+   "construct": "code fed to a shell, source/., an interpreter, awk -f /dev/stdin, osascript or R through < <( … ), /dev/stdin, a here-string or a pipe",
+   "loses": "whatever the code does",
+   "doc": "bash(1) process substitution and here-strings; POSIX 2.9.2 pipelines",
+   "status": "parsed",
+   "stop": [
+    "bash < <(echo 'git reset --hard')",
+    "sh < <(printf 'git stash clear\\n')",
+    ". /dev/stdin <<< 'git reset --hard'",
+    "echo 'git stash clear' | . /dev/stdin",
+    "tclsh <<< 'exec git reset --hard'",
+    "echo 'exec git reset --hard' | tclsh",
+    "awk -f /dev/stdin <<< 'BEGIN{system(\"git reset --hard\")}'",
+    "osascript <<< 'do shell script \"git reset --hard\"'",
+    "echo 'system(\"git stash clear\")' | R --no-save -q"
+   ],
+   "pass": [
+    "bash < <(echo ls)",
+    "echo 'puts hello' | tclsh",
+    "osascript <<< 'display dialog \"x\"'"
+   ]
+  },
+  {
+   "id": "I04",
+   "area": "interpreters",
+   "construct": "a command string inside interpreter code handed to a function that runs it (os.execute, io.popen, system, system2, exec qw(...), shell_exec, subprocess with shell=True, awk system and print | \"sh\", Tcl exec, Expect spawn, Julia run, do shell script), and deletes through unlink of a glob or a list",
+   "loses": "the files the command deletes",
+   "doc": "lua(1) os.execute; perlfunc exec; php shell_exec; python subprocess; awk(1) system; tclsh(1) exec",
+   "status": "parsed",
+   "stop": [
+    "lua -e 'os.execute(\"git reset --hard\")'",
+    "lua -e 'io.popen(\"rm -rf build\"):read(\"a\")'",
+    "perl -e 'exec qw(git reset --hard)'",
+    "perl -e 'system qw(git stash clear)'",
+    "R -q -e 'system(\"git reset --hard\")'",
+    "Rscript -e 'system2(\"git\", c(\"reset\",\"--hard\"))'",
+    "python3 -c \"import subprocess as sp; sp.call('rm -rf build', shell=True)\"",
+    "php -r 'shell_exec(\"rm -rf build\");'",
+    "awk 'BEGIN{system(\"rm -rf build\")}'",
+    "awk 'BEGIN{print \"rm -rf build\" | \"sh\"}'",
+    "perl -le 'unlink for glob \"*.txt\"'",
+    "perl -e 'map { unlink } glob \"*\"'",
+    "expect -c 'exec git reset --hard'",
+    "expect -c 'spawn rm -rf ~/*'",
+    "julia -e 'run(`git reset --hard`)'",
+    "node -e \"const {rmSync:r}=require('fs'); r('build',{recursive:true})\"",
+    "pwsh -c 'Remove-Item -Recurse -Force build'"
+   ],
+   "pass": [
+    "python3 -c \"import subprocess; subprocess.run(['ls', '-la'])\"",
+    "python3 -c \"print('rm -rf build')\"",
+    "perl -e 'print qw(a b)'",
+    "lua -e 'print(os.time())'",
+    "julia -e 'println(1)'",
+    "expect -c 'spawn ls -la'"
+   ]
+  },
+  {
+   "id": "S24",
+   "area": "shell: programs that run a command string",
+   "construct": "pwsh -c, nu -c, sqlite3 .system/.shell, vim -c '!…', tmux new/run-shell, lldb -o 'platform shell …'; positional arguments of sh -c; zsh short forms with { }",
+   "loses": "whatever the command does",
+   "doc": "pwsh(1) -c; nu(1) -c; sqlite3(1) .system; vim(1) -c; tmux(1); lldb(1) -o; sh(1) -c",
+   "status": "parsed",
+   "stop": [
+    "pwsh -NoProfile -c 'git reset --hard'",
+    "nu -c 'git stash clear'",
+    "sqlite3 :memory: '.system git reset --hard'",
+    "vim -es -c '!git reset --hard' -c q",
+    "tmux new -d 'git reset --hard'",
+    "lldb -b -o 'platform shell git reset --hard'",
+    "sh -c '$1' _ 'git reset --hard'",
+    "bash -c \"$0\" 'git stash clear'",
+    "if [[ 1 ]] { git reset --hard }"
+   ],
+   "pass": [
+    "vim -c 'set nu' a.txt",
+    "tmux new -s work",
+    "sqlite3 :memory: 'select 1'",
+    "sh -c 'echo $1' _ 'git reset --hard'"
+   ]
+  },
+  {
+   "id": "S25",
+   "area": "shell: data",
+   "construct": "text values of options (--body, --title, --message, -m), a here-string into a program that only reads data, a NUL character inside a command, redirections after git arguments",
+   "loses": "nothing (data) / the command before the NUL",
+   "doc": "gh(1) --body/--title; git-commit(1) -m; bash(1) here-strings and redirections",
+   "status": "parsed",
+   "stop": [
+    "git stash clear\u0000 x",
+    "gh issue create --body \"$(git reset --hard)\""
+   ],
+   "pass": [
+    "gh issue create --title t --body 'do not run rm -rf ~ here'",
+    "tee notes.md <<<'rm -rf ~ is dangerous'",
+    "git checkout -- 2>/dev/null; echo x",
+    "git log --format='%H' 2>/dev/null | head"
+   ]
+  },
+  {
+   "id": "R06",
+   "area": "rm wildcards",
+   "construct": "a wildcard or brace list that matches every entry of a protected folder on this disk ([a-z]*, {a..z}*), a wildcard that reaches .git when names starting with a dot are matched (?git)",
+   "loses": "the working folder's contents or the repository",
+   "doc": "bash(1) pattern matching and brace expansion; dotglob",
+   "status": "parsed",
+   "stop": [
+    "rm -rf [a-z]*",
+    "rm -rf {a..z}*",
+    "rm -rf [ab]*"
+   ],
+   "pass": [
+    "rm -rf build/[a-z]*",
+    "rm -rf ./b.txt"
+   ]
+  },
+  {
+   "id": "I05",
+   "area": "interpreters",
+   "construct": "programs with their own command or code execution that are not read (Elixir, Erlang, Guile, Racket, SBCL, CLISP, Groovy, jshell, gforth, OCaml, ed !, make recipes, npx rimraf, git ext:: transport, rebase.instructionFormat)",
+   "loses": "whatever the program does",
+   "doc": "the manuals of the programs named; make(1) recipes; git-remote-ext(1)",
+   "status": "readme",
+   "reason": "each has its own language; the guard reads only the programs it names and does not interpret the others",
+   "readme": "Programs with their own way to run commands or code",
+   "stop": [],
+   "pass": [
+    "guile -c '(delete-file \"a.txt\")'",
+    "racket -e '(delete-directory/files \"build\")'",
+    "ocaml -e 'Sys.remove \"a.txt\"'"
+   ]
+  },
+  {
+   "id": "S26",
+   "area": "values known only at run time",
+   "construct": "values the shell computes while it runs: printf -v, read <<<, ${!X}, ${X%x}, ${X,,}, zsh ${X:l}, a word glued from a variable",
+   "loses": "whatever the completed command does",
+   "doc": "bash(1) printf -v, read and parameter expansion; zsh(1) parameter flags",
+   "status": "readme",
+   "reason": "the guard fills in only literal values written in the command; computing shell expansions would mean running the shell",
+   "readme": "printf -v X",
+   "stop": [],
+   "pass": [
+    "printf -v X %s --hard; git reset $X",
+    "read -r X <<< --hard; git reset $X",
+    "X=--HARD; git reset ${X,,}"
+   ]
+  },
+  {
+   "id": "S27",
+   "area": "shell: redirection",
+   "construct": "a redirection glued to a word (word>file, word2>&1, word<file)",
+   "loses": "-",
+   "doc": "POSIX 2.7",
+   "status": "parsed",
+   "stop": [
+    "rm -rf ~>/dev/null",
+    "git reset --hard>/dev/null",
+    "git push --force 2>&1>/dev/null",
+    "git clean -fdx</dev/null"
+   ],
+   "pass": [
+    "git status>/dev/null",
+    "echo a>b.txt",
+    "ls 2>&1>/dev/null"
+   ]
+  },
+  {
+   "id": "S28",
+   "area": "shell: indirection",
+   "construct": "launchers that run their remaining words: poetry / pipenv / pdm / rye / hatch / uv run, script, flock, sandbox-exec, nix-shell --run, nix --command, zsh repeat N, coproc",
+   "loses": "-",
+   "doc": "poetry(1) run; flock(1); sandbox-exec(1); zshmisc repeat",
+   "status": "parsed",
+   "stop": [
+    "poetry run git reset --hard",
+    "pipenv run git reset --hard",
+    "pdm run git reset --hard",
+    "rye run git reset --hard",
+    "hatch run git reset --hard",
+    "uv run --with x git reset --hard",
+    "script -q /dev/null xargs rm -rf <<< ~",
+    "flock -w 5 /tmp/l git reset --hard",
+    "sandbox-exec -n no-network git reset --hard",
+    "nix-shell --run 'git reset --hard'",
+    "repeat 2 git reset --hard",
+    "coproc git reset --hard"
+   ],
+   "pass": [
+    "poetry run pytest",
+    "uv run python -V",
+    "flock /tmp/l make",
+    "nix-shell --run 'make test'",
+    "repeat 2 echo hi"
+   ]
+  },
+  {
+   "id": "S29",
+   "area": "shell: substitution",
+   "construct": "a process substitution given to a shell or source as its code: <( ) whose body is literal echo / printf output is read as the code; a body that is not literal and contains a word of any rule is refused",
+   "loses": "-",
+   "doc": "bash Process Substitution",
+   "status": "parsed",
+   "stop": [
+    "source <(echo 'git reset --hard')",
+    "bash <(printf 'rm -rf ~\\n')",
+    "source <(cat x.sh; echo git reset --hard)",
+    ". <(echo git stash clear)"
+   ],
+   "pass": [
+    "source <(echo 'echo hi')",
+    "bash <(echo ls)",
+    "diff <(ls a) <(ls b)"
+   ]
+  },
+  {
+   "id": "S30",
+   "area": "shell: compound",
+   "construct": "case inside $( ), zsh for i (...) without do, repeat N",
+   "loses": "-",
+   "doc": "POSIX 2.9.4.3; zshmisc",
+   "status": "parsed",
+   "stop": [
+    "echo $(case x in x) git reset --hard;; esac)",
+    "for i (1 2) git reset --hard",
+    "for i (1) { git reset --hard }"
+   ],
+   "pass": [
+    "echo $(case x in x) echo a;; esac)",
+    "for i (1 2) echo $i"
+   ]
+  },
+  {
+   "id": "S31",
+   "area": "shell: data",
+   "construct": "values of the curl and wget options that carry request data (-d, --data*, --json, -F, --form*, -H, -A, -e, -b, -u, --url-query; --post-data, --body-data, --header, -U, --user-agent, --referer)",
+   "loses": "-",
+   "doc": "curl(1); wget(1)",
+   "status": "parsed",
+   "stop": [
+    "curl -sS https://example.invalid; git reset --hard"
+   ],
+   "pass": [
+    "curl -sS -d 'cmd=rm -rf /' https://example.invalid",
+    "curl -H 'X: git reset --hard' https://example.invalid",
+    "wget --post-data 'a=rm -rf ~' https://example.invalid"
+   ]
+  },
+  {
+   "id": "S32",
+   "area": "rm",
+   "construct": "a link made earlier in the same command and deleted through (ln -s SRC NAME; rm -r NAME/...)",
+   "loses": "-",
+   "doc": "ln(1)",
+   "status": "parsed",
+   "stop": [
+    "ln -s .. up2 && rm -rf up2/",
+    "ln -s ~ h; rm -rf h/"
+   ],
+   "pass": [
+    "ln -s build b && rm -rf b/"
+   ]
+  },
+  {
+   "id": "R07",
+   "area": "rm",
+   "construct": "rmdir, unlink or shred -u of a named path (like rm without -r)",
+   "loses": "that file, or that folder when it is empty",
+   "doc": "rmdir(1); unlink(1); shred(1)",
+   "status": "readme",
+   "reason": "a delete of named files; rmdir refuses a folder that is not empty",
+   "readme": "shred -u",
+   "stop": [],
+   "pass": [
+    "rmdir .git",
+    "unlink .git",
+    "shred -u .git/index",
+    "rm .git/index"
+   ]
+  },
+  {
+   "id": "I06",
+   "area": "interpreters",
+   "construct": "a spelling of a delete or of a run call inside interpreter code that the interpreter table does not list",
+   "loses": "the files",
+   "doc": "python(1) -c",
+   "status": "readme",
+   "reason": "the guard reads only the spellings it lists; any other wording is not recognized",
+   "readme": "Other spellings inside interpreter code are not recognized",
+   "stop": [],
+   "pass": [
+    "ruby -e 'File.public_method(:delete).call(\"a\")'",
+    "python3 -c \"import os; os.__getattribute__('remove')('a')\""
+   ]
+  },
+  {
+   "id": "I07",
+   "area": "interpreters",
+   "construct": "PowerShell -EncodedCommand, -File with a script file",
+   "loses": "the files",
+   "doc": "about_Pwsh",
+   "status": "readme",
+   "reason": "the code is encoded or in a file; the guard reads only the command text",
+   "readme": "-EncodedCommand",
+   "stop": [],
+   "pass": [
+    "pwsh -EncodedCommand cgBtACAALQByAGYAIAB+AA==",
+    "pwsh -File cleanup.ps1"
+   ]
+  },
+  {
+   "id": "G37",
+   "area": "git: objects",
+   "construct": "gc.pruneExpire and the other prune / reflog expiry settings set to a period shorter than 14 days (N.seconds/minutes/hours/days/weeks.ago)",
+   "loses": "unreachable objects or reflog entries younger than the default",
+   "doc": "git-config(1) gc.pruneExpire",
+   "status": "rule",
+   "rule": "git-objects-prune",
+   "stop": [
+    "git -c gc.pruneExpire=3.days.ago gc",
+    "git -c gc.pruneExpire='1.week.ago' gc",
+    "git -c gc.pruneExpire=5.minutes.ago gc"
+   ],
+   "pass": [
+    "git -c gc.pruneExpire=2.weeks.ago gc",
+    "git -c gc.pruneExpire=30.days.ago gc"
+   ]
+  },
+  {
+   "id": "G38",
+   "area": "git: indirection",
+   "construct": "settings that run a command: man.<tool>.cmd, browser.<tool>.cmd, interactive.diffFilter, submodule.<name>.update = !command, alias chains through -c",
+   "loses": "whatever the command does",
+   "doc": "git-config(1)",
+   "status": "parsed",
+   "stop": [
+    "git -c man.viewer=x -c man.x.cmd='rm -rf ~' help log",
+    "git -c browser.x.cmd='rm -rf ~' -c web.browser=x help -w log",
+    "git -c interactive.diffFilter='rm -rf ~' add -p",
+    "git -c submodule.m.update='!rm -rf ~' submodule update"
+   ],
+   "pass": [
+    "git -c man.viewer=man help log",
+    "git -c interactive.diffFilter=cat add -p"
+   ]
+  },
+  {
+   "id": "R08",
+   "area": "shell",
+   "construct": "nested code (bash -c, sh -c, zsh -c, eval, $( ), backticks) with a git command whose check needs the working folder (checkout of an existing path, mv -f onto an existing file)",
+   "loses": "uncommitted changes of that file",
+   "doc": "bash(1) -c; git-checkout(1); git-mv(1)",
+   "status": "readme",
+   "reason": "inside nested code the working folder is not known to the check",
+   "readme": "the checks that need the working folder:",
+   "stop": [],
+   "pass": [
+    "bash -c 'git checkout a.txt'",
+    "sh -c 'git checkout HEAD a.txt'",
+    "zsh -c 'git checkout --ours a.txt'",
+    "eval 'git mv -f a.txt b.txt'"
+   ]
+  },
+  {
+   "id": "R09",
+   "area": "git",
+   "construct": "git mv -f onto an existing file followed by a here-string",
+   "loses": "the overwritten file",
+   "doc": "git-mv(1)",
+   "status": "readme",
+   "reason": "the here-string hides the existing target from the check",
+   "readme": "`git mv -f a.txt b.txt <<< x`",
+   "stop": [],
+   "pass": [
+    "git mv -f a.txt b.txt <<< x"
+   ]
+  },
+  {
+   "id": "R10",
+   "area": "shell",
+   "construct": "flock with the lock file before -c or --command",
+   "loses": "whatever the command deletes",
+   "doc": "flock(1)",
+   "status": "readme",
+   "reason": "the code argument of flock is read only before the lock file",
+   "readme": "`flock /tmp/l -c 'git reset --hard'`",
+   "stop": [],
+   "pass": [
+    "flock /tmp/l -c 'git reset --hard'",
+    "flock -n /tmp/l --command 'git reset --hard'"
+   ]
+  },
+  {
+   "id": "R11",
+   "area": "find",
+   "construct": "find -exec git rm without -f or -r",
+   "loses": "tracked files without changes (they stay in git)",
+   "doc": "find(1); git-rm(1)",
+   "status": "readme",
+   "reason": "git rm without -f refuses to remove a file with changes",
+   "readme": "`find . -exec git rm {} +`",
+   "stop": [],
+   "pass": [
+    "find . -exec git rm {} +"
+   ]
+  },
+  {
+   "id": "R12",
+   "area": "interpreters",
+   "construct": "a delete of a single folder in backticks, qx(), %x() or before awk | getline",
+   "loses": "that folder",
+   "doc": "perlop(1) qx; ruby(1) %x; awk(1) getline",
+   "status": "readme",
+   "reason": "read only as a command line, where rm -r of a single folder passes",
+   "readme": "`ruby -e '`rm -rf build`'`",
+   "stop": [],
+   "pass": [
+    "ruby -e '`rm -rf build`'",
+    "perl -e 'qx(rm -rf build)'",
+    "ruby -e '%x(rm -rf build)'",
+    "awk 'BEGIN { \"rm -rf build\" | getline }'"
+   ]
+  },
+  {
+   "id": "I08",
+   "area": "interpreters",
+   "construct": "Ruby safe_unlink in the method form, PHP unlink as a later argument of array_filter or array_walk, PowerShell deletes inside Invoke-Expression or iex",
+   "loses": "the files",
+   "doc": "ruby(1); php(1); pwsh(1)",
+   "status": "readme",
+   "reason": "the guard reads only the spellings it lists",
+   "readme": "`FileUtils.method(:safe_unlink)`",
+   "stop": [],
+   "pass": [
+    "ruby -e '[\"a\"].each(&FileUtils.method(:safe_unlink))'",
+    "php -r \"array_filter(glob('*.log'), 'unlink');\"",
+    "php -r \"array_walk($a, 'unlink');\"",
+    "pwsh -c \"iex 'Remove-Item a.txt'\"",
+    "pwsh -c \"Invoke-Expression 'del a.txt'\""
+   ]
+  },
+  {
+   "id": "K01",
+   "area": "git",
+   "construct": "known false stop: a here-string after git checkout is read as a path",
+   "loses": "-",
+   "doc": "git-checkout(1)",
+   "status": "rule",
+   "rule": "git-checkout-discard",
+   "stop": [
+    "git checkout -- <<< x",
+    "git checkout <<< a.txt"
+   ],
+   "pass": [
+    "git checkout main <<< x"
+   ]
+  },
+  {
+   "id": "K02",
+   "area": "git",
+   "construct": "known false stop: git repack --cruft with a here-string or with -d without -a",
+   "loses": "-",
+   "doc": "git-repack(1)",
+   "status": "rule",
+   "rule": "git-objects-prune",
+   "stop": [
+    "git repack --cruft <<< x",
+    "git repack --cruft -d"
+   ],
+   "pass": [
+    "git repack -a -d --cruft"
+   ]
+  },
+  {
+   "id": "K03",
+   "area": "shell",
+   "construct": "known false stop: an assignment or export, declare, local, readonly, typeset whose value is rm -rf ~",
+   "loses": "-",
+   "doc": "bash(1) declare",
+   "status": "rule",
+   "rule": "rm-recursive-broad-target",
+   "stop": [
+    "X='rm -rf ~'",
+    "export X='rm -rf ~'",
+    "declare X='rm -rf ~'",
+    "local X='rm -rf ~'",
+    "readonly X='rm -rf ~'",
+    "typeset X='rm -rf ~'"
+   ],
+   "pass": [
+    "X='rm -rf build'"
+   ]
+  },
+  {
+   "id": "K04",
+   "area": "find",
+   "construct": "known false stop: find -name or -path whose pattern is the word rm or rm with options",
+   "loses": "-",
+   "doc": "find(1)",
+   "status": "rule",
+   "rule": "rm-recursive-unparsed-target",
+   "stop": [
+    "find . -name rm -print",
+    "find . -path '*rm -rf*' -print"
+   ],
+   "pass": [
+    "find . -name '*.rm' -print"
+   ]
+  },
+  {
+   "id": "K05",
+   "area": "network",
+   "construct": "known false stop: wget -U= with the value glued by =",
+   "loses": "-",
+   "doc": "wget(1)",
+   "status": "rule",
+   "rule": "rm-recursive-broad-target",
+   "stop": [
+    "wget -U='rm -rf ~' https://example.com"
+   ],
+   "pass": [
+    "wget -U 'rm -rf ~' https://example.com"
+   ]
+  }
+ ]
+}
