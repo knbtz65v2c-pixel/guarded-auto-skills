@@ -2,6 +2,34 @@
 
 All notable changes to guarded-auto-skills are listed here. Versions follow semantic versioning.
 
+## 0.1.1 — 2026-12-25
+
+Three safe commands that 0.1.0 refused now pass. The dangerous commands next to them are still refused by the same
+rule; nothing else in the guard, the reminders, the skills or the detection report changed.
+
+### Fixed
+- An option inside a command substitution that forms the command name was counted as an option of the outer command:
+  `gh pr view "$(gh pr list -R owner/repo --json number --jq '.[0].number')" --json files` was refused as
+  `rm-recursive-unparsed-target`. Now such options belong to the substitution, but only when it is one simple command
+  `gh pr list`, `gh pr view`, `gh issue list` or `gh issue view` whose options have data values (`--json` only
+  `number` or `url`, `--jq` only with `--json` and only a path of field names and indexes); any other program keeps
+  the decision of 0.1.0,
+  so `$(y -R z)`, `"$(echo rm)" -rf /`, `$(echo rm -rf /)` and `x "$(rm -rf $X)"` are still refused.
+- The patterns of `find` tests (`-name`, `-path`, `-fprintf` and the other tests of `find`) were read as a possible
+  `rm` command name: `find . -path '*/x/*' -print0` and `find x -name '*' -print` were refused. Now they are
+  patterns; the words after `-exec`, `-execdir`, `-ok` and `-okdir`, and what `xargs` runs, are still read as commands.
+- A backtick inside Python code given through a quoted here-document was read as a command: a string holding
+  `` `git reset --hard` `` in `python3 - <<'EOF'` was refused. Now it is text there. An unquoted here-document, a
+  here-string, a pipe and the code of other languages are read as before, and a run call of Python (`os.system`) in
+  the same here-document is still refused.
+- *Known false stops* in the README: `find . -name rm -print` passes now; a `find` pattern that holds `rm` with
+  options is still refused.
+
+### Tests
+- `FalseStopsInUse`: every closed false stop with its neighbouring forms that must stay refused, each with the rule
+  0.1.0 gave it; catalog rows for the same forms. The decisions on the four regression sets (962, 2175, 1957 and 5110
+  command inputs) are the same as in 0.1.0.
+
 ## 0.1.0 — 2026-12-23
 
 First packaged version.

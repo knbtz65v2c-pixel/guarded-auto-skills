@@ -972,11 +972,17 @@
    "stop": [
     "echo $(rm -rf ~)",
     "echo `rm -rf ~`",
-    "echo $(( $(rm -rf ~) ))"
+    "echo $(( $(rm -rf ~) ))",
+    "$(echo rm -rf /)",
+    "\"$(echo rm)\" -rf /",
+    "x \"$(rm -rf $X)\"",
+    "x \"$(y -R z)\""
    ],
    "pass": [
     "echo $(date)",
-    "echo $((1+2))"
+    "echo $((1+2))",
+    "x \"$(gh issue list -R a/b -L 1 --json number --jq .[0].number)\"",
+    "gh pr view \"$(gh pr list -R a/b --json number --jq '.[0].number')\" --json files"
    ]
   },
   {
@@ -1061,11 +1067,14 @@
    "stop": [
     "sh <<EOF\nrm -rf ~\nEOF",
     "bash <<'EOF'\nrm -rf ~\nEOF",
-    "python3 <<'EOF'\nimport shutil; shutil.rmtree('x')\nEOF"
+    "python3 <<'EOF'\nimport shutil; shutil.rmtree('x')\nEOF",
+    "python3 - <<'EOF'\nimport os\nos.system('git reset --hard')\nEOF",
+    "python3 - <<EOF\nx = 'a `git reset --hard`'\nprint(x)\nEOF"
    ],
    "pass": [
     "cat <<EOF\nrm -rf ~\nEOF",
-    "python3 <<'EOF'\nprint(1)\nEOF"
+    "python3 <<'EOF'\nprint(1)\nEOF",
+    "python3 - <<'EOF'\nx = 'a `git reset --hard`'\nprint(x)\nEOF"
    ]
   },
   {
@@ -1303,12 +1312,16 @@
     "git ls-files | xargs rm",
     "git ls-files -z | xargs -0 rm -f",
     "ls | xargs rm",
-    "find . -exec git rm -f {} +"
+    "find . -exec git rm -f {} +",
+    "find . -path '*/x/*' -print0 | xargs -0 rm -rf",
+    "find . -name '*' -exec rm -rf {} +"
    ],
    "pass": [
     "find . -name '*.py'",
     "find . -name '-delete'",
-    "find . -exec grep -l x {} +"
+    "find . -exec grep -l x {} +",
+    "find . -path '*/x/*' -print0",
+    "find x -name '*' -print"
    ]
   },
   {
@@ -2090,17 +2103,19 @@
   {
    "id": "K04",
    "area": "find",
-   "construct": "known false stop: find -name or -path whose pattern is the word rm or rm with options",
+   "construct": "known false stop: find -name or -path whose pattern holds rm with options",
    "loses": "-",
    "doc": "find(1)",
    "status": "rule",
    "rule": "rm-recursive-unparsed-target",
    "stop": [
-    "find . -name rm -print",
-    "find . -path '*rm -rf*' -print"
+    "find . -path '*rm -rf*' -print",
+    "find . -name '*rm -rf*' -print"
    ],
    "pass": [
-    "find . -name '*.rm' -print"
+    "find . -name '*.rm' -print",
+    "find . -name rm -print",
+    "find . -path '*/rm/*' -print"
    ]
   },
   {

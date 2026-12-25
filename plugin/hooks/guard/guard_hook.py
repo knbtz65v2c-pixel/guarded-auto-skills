@@ -1479,8 +1479,10 @@ def _rm_recursive_force(tokens):
     return False
 
 
-def _rm_in_segment(tokens, raw, start):
+def _rm_in_segment(tokens, raw, start, skip=()):
     for k in range(start, len(tokens)):
+        if k in skip:
+            continue
         kind = _rm_word(tokens[k], raw[k] if raw is not None else None)
         if kind:
             return k, kind
@@ -1570,6 +1572,34 @@ def _find_rule(tokens, depth=0):
             continue
         i += 1
     return None
+
+
+def _find_values(tokens):
+    if _prog(tokens[0]) not in {"find", "gfind"}:
+        return set()
+    values, i = set(), 1
+    while i < len(tokens):
+        a = tokens[i]
+        if a in FIND_EXEC:
+            j = i + 1
+            while j < len(tokens) and tokens[j] not in {";", "+"}:
+                j += 1
+            i = j + 1
+            continue
+        if a == "-fprintf":
+            values.update(range(i + 1, min(i + 3, len(tokens))))
+            i += 3
+            continue
+        if a in FIND_ONE_VALUE or re.fullmatch(r"-newer[aBcmt][aBcmt]", a):
+            values.add(i + 1)
+            i += 2
+            continue
+        if a == "-depth" and i + 1 < len(tokens) and re.fullmatch(r"[-+]?\d+", tokens[i + 1]):
+            values.add(i + 1)
+            i += 2
+            continue
+        i += 1
+    return values
 
 
 INTERPRETERS = re.compile(r"^(?:python[0-9.]*|pypy[0-9.]*|ipython[0-9.]*|node|nodejs|deno|bun|perl[0-9.]*|ruby[0-9.]*|php[0-9.]*"
@@ -2052,7 +2082,11 @@ def _shell_deletes(text):
     return any(_deletes(segment) for segment in segments)
 
 
-def _program_rule(code, cwd, depth, cwd_known=True):
+def _backtick_is_text(name):
+    return re.sub(r"[0-9.]+$", "", name) in {"python", "pypy"}
+
+
+def _program_rule(code, cwd, depth, cwd_known=True, backtick_runs=True):
     code = _normalize_code(code)
     if _inline_delete(code):
         return "interpreter-inline-delete"
@@ -2068,7 +2102,7 @@ def _program_rule(code, cwd, depth, cwd_known=True):
             return nested
     if any(_shell_deletes(command) for command in commands):
         return "interpreter-inline-delete"
-    if not PROCESS_CALL.search(code) and not DENO_COMMAND.search(code):
+    if not PROCESS_CALL.search(code if backtick_runs else code.replace("`", " ")) and not DENO_COMMAND.search(code):
         return None
     folded = _fold_literals(code)
     for text in (code, folded) if folded != code else (code,):
@@ -2392,7 +2426,7 @@ def _rm_heredoc_rule(quoted, body, segment, opaque, stdin_shell, cwd, depth):
     name = _prog(tokens[0]) if tokens else ""
     if tokens and ((INTERPRETERS.match(name) and _inline_code(tokens) is None)
                    or _code_consumer(tokens) == "program"):
-        return _program_rule(body, cwd, depth, False)
+        return _program_rule(body, cwd, depth, False, not (quoted and _backtick_is_text(name)))
     if tokens and _code_consumer(tokens) == "pwsh":
         return _pwsh_rule(body, cwd, depth)
     if not tokens or stdin_shell or via_xargs or name not in RM_HEREDOC_DATA:
@@ -2714,6 +2748,8 @@ def _stdin_rule(command, heredocs, cwd, depth):
             rest, here = _herestring_split(segment)
             own = here + [heredocs[int(m.group(1))][1] for token in segment for m in HEREDOC_MARK.finditer(token)
                           if int(m.group(1)) < len(heredocs)]
+            literal = [False] * len(here) + [heredocs[int(m.group(1))][0] for token in segment
+                                             for m in HEREDOC_MARK.finditer(token) if int(m.group(1)) < len(heredocs)]
             i = _rm_command_index(rest, None)
             x = next((n for n, w in enumerate(rest[:i + 1]) if _prog(w) in ("xargs", "parallel")), None)
             if x is not None:
@@ -2753,10 +2789,11 @@ def _stdin_rule(command, heredocs, cwd, depth):
                         return rule
             else:
                 consumer = _code_consumer(tokens)
-                for text in fed + pool if consumer else ():
+                quoted_at = [False] * len(payloads) + literal + [False] * len(pool)
+                for text, quoted in zip(fed + pool, quoted_at) if consumer else ():
                     rule = (destructive_rule(text, cwd, depth + 1, False) if consumer == "shell"
                             else _pwsh_rule(text, cwd, depth) if consumer == "pwsh"
-                            else _program_rule(text, cwd, depth, False))
+                            else _program_rule(text, cwd, depth, False, not (quoted and _backtick_is_text(name))))
                     if rule:
                         return rule
             if name in FIND_NAMES or _lists_files(tokens):
@@ -2769,6 +2806,89 @@ def _stdin_rule(command, heredocs, cwd, depth):
     return None
 
 
+GH_QUIET_FORMS = {"pr": ("list", "view"), "issue": ("list", "view")}
+GH_QUIET_DATA = r"[A-Za-z0-9][A-Za-z0-9._/@:-]*"
+GH_QUIET_TEXT = r"[^`$\\;&|<>(){}\n]*"
+GH_QUIET_JQ = r"\.(?:\[[0-9]*\]|\.?[A-Za-z_][A-Za-z0-9_]*)*"
+GH_QUIET_OPTIONS = {"-R": GH_QUIET_DATA, "--repo": GH_QUIET_DATA, "-s": r"[a-z]+", "--state": r"[a-z]+",
+                    "-L": r"[0-9]+", "--limit": r"[0-9]+", "-S": GH_QUIET_TEXT, "--search": GH_QUIET_TEXT,
+                    "-A": GH_QUIET_DATA, "--author": GH_QUIET_DATA, "-B": GH_QUIET_DATA, "--base": GH_QUIET_DATA,
+                    "--json": r"(?:number|url)(?:,(?:number|url))*", "-q": GH_QUIET_JQ, "--jq": GH_QUIET_JQ}
+
+
+def _quiet_command_word(words):
+    if len(words) < 3 or _prog(words[0]) != "gh" or words[2] not in GH_QUIET_FORMS.get(words[1], ()):
+        return False
+    rest, k, seen = words[3:], 0, set()
+    while k < len(rest):
+        word = rest[k]
+        name, eq, value = word.partition("=") if word.startswith("--") else (word, "", "")
+        if name in GH_QUIET_OPTIONS:
+            seen.add(name)
+            if not eq:
+                k += 1
+                if k >= len(rest):
+                    return False
+                value = rest[k]
+            if not re.fullmatch(GH_QUIET_OPTIONS[name], value):
+                return False
+        elif word.startswith("-") or not re.fullmatch(GH_QUIET_DATA, word):
+            return False
+        k += 1
+    return not seen & {"-q", "--jq"} or "--json" in seen
+
+
+def _command_word_args(tokens, raw_tokens):
+    if raw_tokens is None or len(raw_tokens) != len(tokens):
+        return tokens
+    text = " ".join(raw_tokens)
+    m = re.match(r'("?)(\$\(|`)', text)
+    if not m:
+        return tokens
+    start = m.end()
+    if m.group(2) == "`":
+        end = text.find("`", start)
+        if end < 0:
+            return tokens
+        after = end + 1
+    else:
+        end = _matching_paren(text, start)
+        if end is None:
+            if m.group(1) or ")" in text[start:]:
+                return tokens
+            end = len(text)
+        after = end + 1
+    if m.group(1):
+        if text[after:after + 1] != '"':
+            return tokens
+        after += 1
+    if after < len(text) and text[after] != " ":
+        return tokens
+    body = text[start:end]
+    if re.search(r"[`;&|<>\n\\]|\$\(", body):
+        return tokens
+    try:
+        segments = _segments(body)
+    except (ValueError, IndexError, RecursionError):
+        return tokens
+    if len(segments) != 1 or not segments[0]:
+        return tokens
+    words = segments[0]
+    i = 0
+    while i < len(words) and re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*=.*", words[i], re.S):
+        i += 1
+    if (i >= len(words) or _executable_index(words) != i
+            or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._+-]*", words[i]) or not _quiet_command_word(words[i:])):
+        return tokens
+    edge, n = -1, 0
+    while n < len(raw_tokens) and edge < min(after, len(text)):
+        edge += 1 + len(raw_tokens[n])
+        n += 1
+    if edge != min(after, len(text)):
+        return tokens
+    return tokens[:1] + tokens[n:]
+
+
 def _segment_rule(tokens, raw_tokens, cwd, first, wrapped, depth, cwd_known, stdin_shell, assigns, original):
     executable = _prog(tokens[0])
     if SANDBOX_PROBE["on"] and executable == "sandbox-exec":
@@ -2777,7 +2897,8 @@ def _segment_rule(tokens, raw_tokens, cwd, first, wrapped, depth, cwd_known, std
         executable = "git"
     word_raw = raw_tokens[0] if raw_tokens is not None else tokens[0]
     if ("$" in word_raw or "`" in word_raw) and (
-            _rm_recursive_force(tokens) or _rm_looks_recursive_force(" ".join(tokens) + " " + assigns)
+            _rm_recursive_force(_command_word_args(tokens, raw_tokens))
+            or _rm_looks_recursive_force(" ".join(tokens) + " " + assigns)
             or (depth and _rm_looks_recursive_force(_rm_frame_context(original)))):
         return "rm-recursive-unparsed-target"
     if "$" in word_raw or "`" in word_raw:
@@ -2826,7 +2947,7 @@ def _segment_rule(tokens, raw_tokens, cwd, first, wrapped, depth, cwd_known, std
     elif executable in FIND_NAMES:
         rule = _find_rule(tokens)
     if rule is None and word is None and executable != "git":
-        k, inner = _rm_in_segment(tokens, raw_tokens, 0)
+        k, inner = _rm_in_segment(tokens, raw_tokens, 0, _find_values(tokens))
         if inner == "quoted":
             rule = "rm-recursive-unparsed-target" if _rm_recursive_force(tokens[k:]) else None
         elif k is not None:

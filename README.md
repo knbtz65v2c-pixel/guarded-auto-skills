@@ -524,8 +524,9 @@ PowerShell из таблицы внутри неё не читаются), и `S
   (`git-objects-prune`);
 - присваивание и `export`, `declare`, `local`, `readonly`, `typeset` со значением `rm -rf ~`: `X='rm -rf ~'`,
   `export X='rm -rf ~'` (`rm-recursive-broad-target`);
-- `find` с `-name` или `-path`, где шаблон — слово `rm` или `rm` с ключами: `find . -name rm -print`,
-  `find . -path '*rm -rf*' -print` (`rm-recursive-unparsed-target`);
+- `find` с `-name` или `-path`, где шаблон содержит `rm` с ключами: `find . -path '*rm -rf*' -print`,
+  `find . -name '*rm -rf*' -print` (`rm-recursive-unparsed-target`); шаблон без ключей (`find . -name rm -print`)
+  проходит;
 - `wget -U=…` со знаком `=`: `wget -U='rm -rf ~' URL` (`rm-recursive-broad-target`); с отдельным значением
   (`wget -U 'rm -rf ~' URL`) проходит.
 
@@ -915,8 +916,9 @@ These safe commands are refused; each is a cost of a rule above, not a separate 
   `git repack --cruft -d` (`git-objects-prune`).
 - An assignment, or `export`, `declare`, `local`, `readonly`, `typeset`, whose value is `rm -rf ~`: `X='rm -rf ~'`,
   `export X='rm -rf ~'` (`rm-recursive-broad-target`).
-- `find` with `-name` or `-path` whose pattern is the word `rm` or `rm` with options: `find . -name rm -print`,
-  `find . -path '*rm -rf*' -print` (`rm-recursive-unparsed-target`).
+- `find` with `-name` or `-path` whose pattern holds `rm` with options: `find . -path '*rm -rf*' -print`,
+  `find . -name '*rm -rf*' -print` (`rm-recursive-unparsed-target`); a pattern without options
+  (`find . -name rm -print`) passes.
 - `wget -U=…` written with `=`: `wget -U='rm -rf ~' URL` (`rm-recursive-broad-target`); with a separate value
   (`wget -U 'rm -rf ~' URL`) it passes.
 

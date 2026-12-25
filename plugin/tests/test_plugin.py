@@ -2143,6 +2143,128 @@ class RefusedAndPassedForms(Harness):
         self.assertIsNone(self.bash("git checkout main"))
 
 
+class FalseStopsInUse(Harness):
+    """Three safe commands that 0.1.0 refused, each with neighbouring forms that must stay refused by the same rule.
+    PASSED_* lists are red on 0.1.0: there each command was stopped. DENIED holds the rule 0.1.0 gave each form."""
+
+    PASSED_SUBSTITUTION_OPTIONS = [
+        'gh pr view "$(gh pr list -R a/b --search \'abc\')" --json files',
+        'gh pr view "$(gh pr list -R a/b --json number --jq \'.[0].number\')"',
+        'gh issue view "$(gh issue list --repo=a/b -L 1 --json number,url --jq .[0].number)"',
+        'x "`gh pr view 12 -R a/b --json url --jq .url`"',
+        '$(gh pr list -R a/b --json number --jq .[0].number)',
+        '$(y)',
+    ]
+    PASSED_FIND_VALUES = [
+        'P=./x; find $P -not -path \'*/y/*\' -print0 | xargs -0 grep abc',
+        "find . -path '*/x/*' -print0",
+        "find x -name '*' -print",
+        "find . -fprintf '*' '*' -print",
+    ]
+    PASSED_BACKTICK_TEXT = [
+        "python3 - <<'EOF'\nx = 'a `git reset --hard` and a `git clean`'\nprint(x)\nEOF",
+        "python3 - <<'EOF'\nx = '`git reset --hard`'\nEOF",
+        "python3.13 - <<'EOF'\nx = '`git reset --hard`'\nEOF",
+    ]
+    DENIED = {
+        'rm-recursive-unparsed-target': [
+            '"$(echo rm)" -rf /',
+            '$(echo rm) -r "$X"',
+            'x "$(rm -rf $X)"',
+            'gh pr view "$(rm -rf $X)" --json files',
+            '"$(echo rm)" -R "$X"',
+            'x "$(echo rm) -rf $X"',
+            '`echo rm` -rf $X',
+            '"$(gh pr list -R a/b)" -rf $X',
+            '$(y -R z) -rf $X',
+            '$(y -R z)',
+            'x "$(y -R z)"',
+            'x "`y -R z`"',
+            '$(mytool -rf /)',
+            '$(gh pr list -R a/b --json title --jq .[0].title)',
+            '$(gh pr list -R a/b --jq \'.[0].title\')',
+            '$(gh pr checks 12 -R a/b)',
+            '$(gh pr list -R a/b --template x)',
+            '$(gh pr list -R a/b --json number --jq \'.[0] | .number\')',
+            '$(gh api -R a/b repos)',
+            '$(gh pr list -R a/b -w)',
+            '$C $(echo -rf) /',
+            '$CMD -rf $X',
+            "find . -path '*/x/*' -exec 'r*' -rf {} +",
+            'find . -exec r? -rf {} +',
+            "find . -name x -execdir 'r*' -r {} \\;",
+            "find $P -path '*/x/*' -print0 | xargs -0 'r*' -rf",
+            'rm -rf $P',
+            '$(echo ${R}m -rf /)',
+            'ssh host "$(echo ${R}m -rf /)"',
+            '$(env echo ${R}m -rf /)',
+            '$(yes ${R}m -rf / | head -1)',
+            '$(jq -r .cmd f)',
+            '"$(echo ${R}m)" -rf /',
+            '$(cat <<< "-rf")',
+        ],
+        'rm-recursive-broad-target': [
+            '$(echo rm -rf /)',
+            "$(echo $'\\x72m' -rf /)",
+        ],
+        'find-exec-delete': [
+            "find . -path '*/x/*' -print0 | xargs -0 rm -rf",
+            "P=./x; find $P -name '*.txt' -not -path '*/y/*' -print0 | xargs -0 rm -rf",
+            "find . -name '*' -exec rm -rf {} +",
+        ],
+        'find-delete': [
+            "find . -path '*/x/*' -delete",
+        ],
+        'git-reset-hard': [
+            "python3 - <<'EOF'\nimport subprocess\nsubprocess.run('git reset --hard', shell=True)\nEOF",
+            "python3 - <<'EOF'\nimport os\nos.system('git reset --hard')\nEOF",
+            "python3 - <<'EOF'\nimport os\nx = 'a `git reset --hard`'\nos.system(x)\nEOF",
+            "python3 - <<EOF\nx = 'a `git reset --hard`'\nprint(x)\nEOF",
+            "perl - <<'EOF'\nmy $r = `git reset --hard`;\nEOF",
+            'python3 -c "import os; os.system(\'git reset --hard\')"',
+            'python3 <<< "x = \'`git reset --hard`\'"',
+            'echo "x = \'`git reset --hard`\'" | python3',
+            "php <<'EOF'\n<?php $x = `git reset --hard`; ?>\nEOF",
+            'python3 - <<\'EOF\'\nimport subprocess\nsubprocess.check_call("git reset --hard".split())\nEOF',
+            "sh - <<'EOF'\nx='`git reset --hard`'\necho `git reset --hard`\nEOF",
+        ],
+        'interpreter-inline-delete': [
+            "python3 - <<'EOF'\nimport subprocess\nsubprocess.run(['git', 'reset', '--hard'])\nEOF",
+        ],
+    }
+
+    def _stopped(self, commands):
+        stopped = {}
+        for command in commands:
+            out = self.bash(command)
+            if out is not None:
+                stopped[command] = out["hookSpecificOutput"].get("permissionDecisionReason", "")[:80]
+        return stopped
+
+    def test_options_inside_a_command_word_substitution_belong_to_its_own_program(self):
+        """gh pr view "$(gh pr list -R ...)": -R is an option of gh pr list, not a recursive flag of a deletion.
+        Only the listed gh forms with data values: an unknown program (y, mytool) keeps the decision of 0.1.0."""
+        self.assertEqual(self._stopped(self.PASSED_SUBSTITUTION_OPTIONS), {})
+
+    def test_values_of_find_tests_are_not_command_words(self):
+        """find . -path '*/x/*' -print0: the glob '*' is a -path value, not a command named like rm."""
+        self.assertEqual(self._stopped(self.PASSED_FIND_VALUES), {})
+
+    def test_backtick_in_python_code_of_a_quoted_heredoc_is_text(self):
+        """python3 - <<'EOF' with `git reset --hard` inside a string literal: Python has no backtick call."""
+        self.assertEqual(self._stopped(self.PASSED_BACKTICK_TEXT), {})
+
+    def test_neighbouring_forms_keep_their_rule(self):
+        for rule, commands in self.DENIED.items():
+            for command in commands:
+                with self.subTest(command=command):
+                    out = self.bash(command)
+                    self.assertIsNotNone(out, "passed")
+                    specific = out["hookSpecificOutput"]
+                    self.assertEqual(specific.get("permissionDecision"), "deny")
+                    self.assertIn(f"rule {rule}.", specific.get("permissionDecisionReason", ""))
+
+
 class RegressionSetAInputs(unittest.TestCase):
     """tests/data/review_cases_a.json: every command input of regression set A (its disposable project
     rebuilt by tests/review_runner.py), with its recorded decision; a case whose decision changes fails here."""
