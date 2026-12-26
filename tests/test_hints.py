@@ -26,7 +26,7 @@ def tearDownModule():
     _no_system_python.check()
 
 sys.dont_write_bytecode = True  # importing the module must not leave __pycache__ in the plugin tree
-PLUGIN = Path(__file__).resolve().parent.parent
+from _root import PLUGIN, ROOT, DATA as TEST_DATA  # noqa: E402
 LAUNCHER = PLUGIN / "hooks" / "run_guard.sh"
 sys.path.insert(0, str(PLUGIN / "hooks" / "hint"))
 import skill_hint as H  # noqa: E402
@@ -43,8 +43,7 @@ TREE_AT_START = None
 
 def tree_digest(root):
     h = hashlib.sha256()
-    for path in sorted(p for p in root.rglob("*") if p.is_file()
-                       and not (p.relative_to(root).parts[:2] == ("tests", "__pycache__"))):
+    for path in sorted(p for p in root.rglob("*") if p.is_file()):
         h.update(str(path.relative_to(root)).encode() + b"\0" + path.read_bytes() + b"\0")
     return h.hexdigest()
 
@@ -499,7 +498,7 @@ class EverydayHeldOut(Case):
     20 RU), held out (the hint texts and threshold are never tuned on them). Each prompt keeps the hint it had when
     the set was frozen, and the README states the number of prompts that get any hint."""
 
-    DATA = json.loads((PLUGIN / "tests" / "data" / "hints_everyday_heldout.json").read_text(encoding="utf-8"))
+    DATA = json.loads((TEST_DATA / "hints_everyday_heldout.json").read_text(encoding="utf-8"))
 
     def test_hints_on_everyday_prompts_match_the_frozen_measurement(self):
         theta = H.load_theta()
@@ -508,7 +507,7 @@ class EverydayHeldOut(Case):
         self.assertEqual(got, {p["id"]: p["hinted"] for p in self.DATA["prompts"]})
         hinted = sum(1 for p in self.DATA["prompts"] if p["hinted"])
         self.assertEqual((len(self.DATA["prompts"]), hinted), (40, self.DATA["hinted"]))
-        readme = (PLUGIN.parent / "README.md").read_text(encoding="utf-8")
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
         self.assertIn(f"{hinted} of 40 ({100 * hinted / 40:g}%) got a\nhint", readme)
         en = sum(1 for p in self.DATA["prompts"] if p["hinted"] and p["lang"] == "en")
         self.assertIn(f"| {en}/20 | {hinted - en}/20 |", readme)
@@ -518,7 +517,7 @@ class EverydayHintsOfTheReminderSet(Case):
     """tests/data/heldout_reminders_and_hints.json: its 30 everyday prompts for hints, held out like the
     set above. Each keeps the hints it had when the set was frozen; the README states how many got any hint."""
 
-    DATA = json.loads((PLUGIN / "tests" / "data" / "heldout_reminders_and_hints.json").read_text(encoding="utf-8"))
+    DATA = json.loads((TEST_DATA / "heldout_reminders_and_hints.json").read_text(encoding="utf-8"))
 
     def test_hints_on_everyday_prompts_match_the_frozen_measurement(self):
         theta = H.load_theta()
@@ -526,9 +525,9 @@ class EverydayHintsOfTheReminderSet(Case):
         self.assertEqual(got, {p["id"]: p["hinted"] for p in self.DATA["everyday_hints"]})
         hinted = sum(1 for p in self.DATA["everyday_hints"] if p["hinted"])
         self.assertEqual((len(got), hinted), (30, 4))
-        readme = (PLUGIN.parent / "README.md").read_text(encoding="utf-8")
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
         self.assertIn(f"of the 30 everyday hint prompts of the reminder set "
-                      f"(`plugin/tests/data/heldout_reminders_and_hints.json`), {hinted} got a hint",
+                      f"(`tests/data/heldout_reminders_and_hints.json`), {hinted} got a hint",
                       " ".join(readme.split()))
 
 

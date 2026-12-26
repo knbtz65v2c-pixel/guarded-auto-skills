@@ -61,9 +61,9 @@ if [ "${1:-}" = post ]; then
   case $event in *[Ss][Aa][Nn][Dd][Bb][Oo][Xx]_[Aa][Pp][Pp][Ll][Yy]*) ;; *) exit 0 ;; esac
 fi
 case $0 in */*) here=${0%/*} ;; *) here=. ;; esac
-# "skills" (SessionStart): print the list of shipped skills (hooks/skills-list.txt, generated from the skills' descriptions)
-# as plain text, which Claude Code adds to the session's context. No Python is started and nothing is created or
-# written. Off with GUARDED_AUTO_SKILLS_MODE=off or GUARDED_AUTO_SKILLS_SKILL_LIST=off (any letter case, spaces
+# "skills" (SessionStart): print the list of shipped skills (hooks/skills-list.txt: one line per skill, its name and
+# the sentence of its description that says when to use it) as plain text, which Claude Code adds to the session's
+# context. No Python is started and nothing is created or written. Off with GUARDED_AUTO_SKILLS_MODE=off or GUARDED_AUTO_SKILLS_SKILL_LIST=off (any letter case, spaces
 # around ignored, as for the mode).
 if [ "${1:-}" = skills ]; then
   cat > /dev/null

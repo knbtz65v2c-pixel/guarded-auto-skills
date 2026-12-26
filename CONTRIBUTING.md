@@ -8,7 +8,7 @@
    missed dangerous command, or a new skill. Use the matching issue template.
 2. Fork the repository, create a branch, make the change. Keep one change per pull request.
 3. Add or update a test for any change to a hook or the report. For a guard rule, add the command to the frozen
-   sets in `plugin/tests/data/` (a dangerous form that must be denied, or a safe look-alike that must stay silent).
+   sets in `tests/data/` (a dangerous form that must be denied, or a safe look-alike that must stay silent).
 4. Open a pull request with the template filled in.
 
 ## Checks a pull request must pass
@@ -16,7 +16,7 @@
 Run them locally before opening the pull request; they are run again before merge.
 
 ```bash
-cd plugin && python3 -B -m unittest discover -s tests -v
+python3 -B -m unittest discover -s tests -v
 ```
 
 The suite must pass on Python 3.11 or later with no third-party packages.
@@ -65,7 +65,7 @@ request: your name or handle, and a short list of what you contributed (rule, sk
    заблокировали), пропущенная опасная команда, новый навык. Используйте подходящий шаблон.
 2. Сделайте форк, создайте ветку, внесите изменение. Один pull request — одно изменение.
 3. Любое изменение хука или отчёта сопровождается тестом. Для правила guard добавьте команду в замороженные
-   наборы `plugin/tests/data/` (опасную форму, которую нужно запретить, или безопасный двойник, на котором guard
+   наборы `tests/data/` (опасную форму, которую нужно запретить, или безопасный двойник, на котором guard
    должен молчать).
 4. Откройте pull request и заполните шаблон.
 
@@ -74,7 +74,7 @@ request: your name or handle, and a short list of what you contributed (rule, sk
 Запустите их у себя до pull request; перед слиянием они запускаются снова.
 
 ```bash
-cd plugin && python3 -B -m unittest discover -s tests -v
+python3 -B -m unittest discover -s tests -v
 ```
 
 Набор тестов должен проходить на Python 3.11 и новее без сторонних пакетов.

@@ -2,6 +2,23 @@
 
 All notable changes to guarded-auto-skills are listed here. Versions follow semantic versioning.
 
+## 0.1.2 — 2026-12-26
+
+The guard, the reminders, the skill hints, the skills and the detection report work as in 0.1.1. This version
+changes where the tests sit and what the manifest declares.
+
+### Changed
+- The test suite is no longer inside the plugin folder: `plugin/tests/` is now `tests/` at the repository root, next
+  to `plugin/`. The plugin folder that Claude Code installs holds the hooks and their scripts, the detection report,
+  the skills, its README and the icon. Run the tests from the repository root:
+  `python3.11 -B -m unittest discover -s tests -v`. The tests find the plugin as the nearest folder above them that
+  holds `plugin/.claude-plugin/plugin.json`.
+- `plugin.json` declares `network.hosts` as an empty list: no part of the plugin connects to the network.
+- A comment in `hooks/run_guard.sh` now says what `hooks/skills-list.txt` holds.
+
+### Tests
+- The manifest test checks that `network.hosts` is an empty list.
+
 ## 0.1.1 — 2026-12-25
 
 Three safe commands that 0.1.0 refused now pass. The dangerous commands next to them are still refused by the same
@@ -83,7 +100,7 @@ First packaged version.
     name built by substitution or a variable; every later word of a command that names git, a shell, `eval`, `xargs`,
     `source` or `su`, checked as the start of a command;
   - git options in the shortened forms git accepts and in combined short flags, checked against git 2.54 itself (the
-    accepted forms are in `plugin/tests/data/git_abbrev.json`); git aliases and `-c` settings that run commands,
+    accepted forms are in `tests/data/git_abbrev.json`); git aliases and `-c` settings that run commands,
     settings from `GIT_CONFIG_COUNT` / `GIT_CONFIG_KEY_n` / `GIT_CONFIG_VALUE_n` and `GIT_CONFIG_PARAMETERS`, and from
     a configuration file the command names through `HOME`, `XDG_CONFIG_HOME`, `GIT_CONFIG_*` or `include.path`; the
     settings listed under *Git settings that run a command*; prune periods shorter than 14 days;
@@ -119,7 +136,7 @@ First packaged version.
   the `sandbox_apply` diagnostic and no exit code is read from its text, a command that reaches `sandbox-exec`
   through any form the guard reads (`bash -lc`, `bash -c --`, `$( … )`, deeper nesting) is recorded, and a Bash
   result without `sandbox_apply` starts no Python.
-- A catalogue of what the guard covers (`plugin/tests/data/guard_catalog.json`): every git command and option the git
+- A catalogue of what the guard covers (`tests/data/guard_catalog.json`): every git command and option the git
   2.54 manual describes as losing data without asking, and every sh, bash and zsh construct a command can arrive
   through, each with its rule or the reason it is not caught; the tests follow it.
 - README: what is not caught is named under *What it does not catch*, the safe commands that are refused under *Known
@@ -149,12 +166,12 @@ First packaged version.
   the standard library and its own package.
 
 ### Tests
-- Test suite (`plugin/tests/`), standard library only, Python 3.11+. Tests cover every launcher property; the plugin
+- Test suite (`tests/`), standard library only, Python 3.11+. Tests cover every launcher property; the plugin
   tree is compared before the first and after the last test. Tests never start the macOS system `python3` (3.9):
   stubs stand before it on every child's PATH and a test fails if one is called
-  (`plugin/tests/_no_system_python.py`). The log-privacy test `plugin/tests/test_log_privacy.py` ships with the
+  (`tests/_no_system_python.py`). The log-privacy test `tests/test_log_privacy.py` ships with the
   plugin.
-- Four regression sets of command inputs with their expected decisions, under `plugin/tests/data/`: 962 inputs
+- Four regression sets of command inputs with their expected decisions, under `tests/data/`: 962 inputs
   (`review_cases_a.json`), 2175 (`review_cases_b.json`), 1957 (`review_cases_c.json`) and 5110
   (`review_cases_d.json`); held-out prompts for reminders and hints (`heldout_reminders_and_hints.json`); 40 everyday
   held-out prompts for skill hints (`hints_everyday_heldout.json`; 12 of 40 get a hint).

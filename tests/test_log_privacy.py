@@ -27,7 +27,9 @@ def tearDownModule():
 
 from test_plugin import SETS, Harness
 
-GUARD_SOURCES = Path(__file__).resolve().parents[1] / "hooks" / "guard"
+from _root import PLUGIN  # noqa: E402
+
+GUARD_SOURCES = PLUGIN / "hooks" / "guard"
 LIVE_DIRS = [Path(os.environ.get("XDG_STATE_HOME") or (Path.home() / ".local" / "state")) / "guarded-auto-skills"]
 WINDOW = 8
 

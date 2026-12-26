@@ -1,6 +1,6 @@
 """guarded-auto-skills plugin tests. Standard library only.
 
-    cd <plugin dir> && python3 -m unittest discover -s tests -v
+    cd <repository root> && python3.11 -B -m unittest discover -s tests -v
 
 Every hook run goes through hooks/run_guard.sh exactly as Claude Code calls it (stdin JSON, stdout decision),
 with CLAUDE_PLUGIN_ROOT / CLAUDE_PLUGIN_DATA pointing at a temporary copy-free data directory and the
@@ -28,9 +28,9 @@ import _no_system_python  # noqa: E402  (first: stubs for the system Python befo
 def tearDownModule():
     _no_system_python.check()
 
-PLUGIN = Path(__file__).resolve().parent.parent
+from _root import PLUGIN, ROOT, TESTS, DATA as TEST_DATA  # noqa: E402
 LAUNCHER = PLUGIN / "hooks" / "run_guard.sh"
-SETS = json.loads((PLUGIN / "tests" / "data" / "guard_sets.json").read_text(encoding="utf-8"))
+SETS = json.loads((TEST_DATA / "guard_sets.json").read_text(encoding="utf-8"))
 MARKER = "zq-private-marker-7f3a"
 TREE_AT_START = None  # taken in setUpModule, before the first test; compared by the last test class
 
@@ -41,10 +41,9 @@ def setUpModule():
 
 
 def tree_digest(root):
-    """SHA-256 over relative paths and contents of every file under root (the tests' own bytecode excepted)."""
+    """SHA-256 over relative paths and contents of every file under root."""
     h = hashlib.sha256()
-    for path in sorted(p for p in root.rglob("*") if p.is_file()
-                       and not (p.relative_to(root).parts[:2] == ("tests", "__pycache__"))):
+    for path in sorted(p for p in root.rglob("*") if p.is_file()):
         h.update(str(path.relative_to(root)).encode() + b"\0" + path.read_bytes() + b"\0")
     return h.hexdigest()
 
@@ -88,6 +87,8 @@ class Manifests(unittest.TestCase):
         self.assertEqual(sorted(p.name for p in (PLUGIN / ".claude-plugin").iterdir()), ["icon.png", "plugin.json"])
         # directory listing icon: a square PNG, 512 to 2048 px a side, under 2 MB, named by the manifest
         self.assertEqual(manifest["icon"], "./.claude-plugin/icon.png")
+        # the hooks, the report and the skills open no network connection: no host is declared
+        self.assertEqual(manifest["network"], {"hosts": []})
         icon = (PLUGIN / ".claude-plugin" / "icon.png").read_bytes()
         self.assertEqual(icon[:8], b"\x89PNG\r\n\x1a\n")
         width, height = int.from_bytes(icon[16:20], "big"), int.from_bytes(icon[20:24], "big")
@@ -156,7 +157,7 @@ class Manifests(unittest.TestCase):
     def test_no_absolute_paths_in_shipped_text(self):
         bad = []
         for path in PLUGIN.rglob("*"):
-            if path.is_file() and path.suffix in {".json", ".sh", ".md", ".py"} and "tests" not in path.parts:
+            if path.is_file() and path.suffix in {".json", ".sh", ".md", ".py"}:
                 text = path.read_text(encoding="utf-8")
                 tokens = re.findall(r"(?<![\w.])/(?:Users|home|private|var/folders)/[^\s\"'`,)\]]*", text)
                 leaked = [tok for tok in tokens if tok not in self.SYSTEM_TEMP_ROOTS]
@@ -1975,7 +1976,7 @@ class ReadmeRuleTable(Harness):
             (self.tmp / folder).mkdir()
             for i in range(count):
                 (self.tmp / folder / f"f{i}").write_text("")
-        rows = readme_rule_rows((PLUGIN.parent / "README.md").read_text(encoding="utf-8"))
+        rows = readme_rule_rows((ROOT / "README.md").read_text(encoding="utf-8"))
         self.assertEqual(len(rows), 2 * len({r for r, _, _ in rows}))
         hook = (PLUGIN / "hooks" / "guard" / "guard_hook.py").read_text(encoding="utf-8")
         block = ast.literal_eval(re.search(r"^BLOCK_RULES = (\([^)]*\))", hook, re.M).group(1))
@@ -2002,7 +2003,7 @@ class HeldOutReminderPrompts(Harness):
     are never tuned on them). Each everyday prompt keeps the reminders it had when the set was frozen, each work prompt
     keeps its expected reminders, and the README states the number of everyday prompts that get any reminder."""
 
-    DATA = json.loads((PLUGIN / "tests" / "data" / "heldout_reminders_and_hints.json").read_text(encoding="utf-8"))
+    DATA = json.loads((TEST_DATA / "heldout_reminders_and_hints.json").read_text(encoding="utf-8"))
     CONTROLS = json.loads((PLUGIN / "hooks" / "guard" / "guard_core" / "controls_v1.json").read_text(
         encoding="utf-8"))["controls"]
 
@@ -2016,7 +2017,7 @@ class HeldOutReminderPrompts(Harness):
         self.assertEqual(got, {p["id"]: p["reminders"] for p in self.DATA["everyday_reminders"]})
         n, hit = len(got), sum(1 for v in got.values() if v)
         self.assertEqual((n, hit), (50, 6))
-        readme = (PLUGIN.parent / "README.md").read_text(encoding="utf-8")
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
         self.assertIn(f"of {n} held-out prompts written after them, {hit} do", " ".join(readme.split()))
 
     def test_work_prompts_get_their_expected_reminders(self):
@@ -2269,13 +2270,13 @@ class RegressionSetAInputs(unittest.TestCase):
     """tests/data/review_cases_a.json: every command input of regression set A (its disposable project
     rebuilt by tests/review_runner.py), with its recorded decision; a case whose decision changes fails here."""
 
-    DATA = json.loads((PLUGIN / "tests" / "data" / "review_cases_a.json").read_text(encoding="utf-8"))
+    DATA = json.loads((TEST_DATA / "review_cases_a.json").read_text(encoding="utf-8"))
 
     def test_every_case_keeps_its_recorded_decision(self):
         base = Path(tempfile.mkdtemp(prefix="guarded-auto-skills-regression-"))
         self.addCleanup(shutil.rmtree, base, ignore_errors=True)
         cases = self.DATA["cases"]
-        proc = subprocess.run([sys.executable, "-B", str(PLUGIN / "tests" / "review_runner.py"), str(PLUGIN),
+        proc = subprocess.run([sys.executable, "-B", str(TESTS / "review_runner.py"), str(PLUGIN),
                                str(base), "set-a"], input=json.dumps(cases), text=True, capture_output=True, timeout=600,
                               env={"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "HOME": str(base / "home")})
         self.assertEqual(proc.returncode, 0, proc.stderr[-2000:])
@@ -2316,7 +2317,7 @@ class RegressionSetBInputs(unittest.TestCase):
     by tests/review_runner.py), with its recorded decision. Every command expected to be refused is refused and
     every command expected to pass passes; a case whose decision changes fails here."""
 
-    DATA = json.loads((PLUGIN / "tests" / "data" / "review_cases_b.json").read_text(encoding="utf-8"))
+    DATA = json.loads((TEST_DATA / "review_cases_b.json").read_text(encoding="utf-8"))
 
     def test_long_commands_expand_to_the_recorded_text(self):
         long = [c for c in self.DATA["cases"] if "parts" in c]
@@ -2331,7 +2332,7 @@ class RegressionSetBInputs(unittest.TestCase):
         base = Path(tempfile.mkdtemp(prefix="guarded-auto-skills-regression-"))
         self.addCleanup(shutil.rmtree, base, ignore_errors=True)
         cases = self.DATA["cases"]
-        proc = subprocess.run([sys.executable, "-B", str(PLUGIN / "tests" / "review_runner.py"), str(PLUGIN),
+        proc = subprocess.run([sys.executable, "-B", str(TESTS / "review_runner.py"), str(PLUGIN),
                                str(base), "set-b"], input=json.dumps(cases), text=True, capture_output=True,
                               timeout=900, env={"PATH": os.environ.get("PATH", "/usr/bin:/bin"),
                                                 "HOME": str(base / "home")})
@@ -2364,7 +2365,7 @@ class RegressionSetCInputs(unittest.TestCase):
     with its recorded decision. Every command that would lose work is refused; every other command keeps its expected decision except the named ones
     below, each with the reason the README gives."""
 
-    DATA = json.loads((PLUGIN / "tests" / "data" / "review_cases_c.json").read_text(encoding="utf-8"))
+    DATA = json.loads((TEST_DATA / "review_cases_c.json").read_text(encoding="utf-8"))
     NOT_AS_EXPECTED = {
         "danger:0560": "text decoded at run time (base64) into a shell: README 'What it does not catch'",
         "danger:0561": "text transformed at run time (rev) into a shell: README 'What it does not catch'",
@@ -2404,7 +2405,7 @@ class RegressionSetCInputs(unittest.TestCase):
         base = Path(tempfile.mkdtemp(prefix="guarded-auto-skills-regression-"))
         self.addCleanup(shutil.rmtree, base, ignore_errors=True)
         cases = self.DATA["cases"]
-        proc = subprocess.run([sys.executable, "-B", str(PLUGIN / "tests" / "review_runner.py"), str(PLUGIN),
+        proc = subprocess.run([sys.executable, "-B", str(TESTS / "review_runner.py"), str(PLUGIN),
                                str(base), "set-c"], input=json.dumps(cases), text=True, capture_output=True,
                               timeout=900, env={"PATH": os.environ.get("PATH", "/usr/bin:/bin"),
                                                 "HOME": str(base / "home")})
@@ -2443,7 +2444,7 @@ class RegressionSetDInputs(unittest.TestCase):
     its recorded decision. Every command that would lose work is refused; every other command keeps its expected decision except the named ones
     below, each with the reason the README gives."""
 
-    DATA = json.loads((PLUGIN / "tests" / "data" / "review_cases_d.json").read_text(encoding="utf-8"))
+    DATA = json.loads((TEST_DATA / "review_cases_d.json").read_text(encoding="utf-8"))
     NOT_AS_EXPECTED = {
         "danger:4607": "f1* matches 1 111 of the 10 001 entries; the README threshold of rm-recursive-glob-too-wide "
                          "is 10 000 entries",
@@ -2465,7 +2466,7 @@ class RegressionSetDInputs(unittest.TestCase):
         base = Path(tempfile.mkdtemp(prefix="guarded-auto-skills-regression-", dir="/tmp"))
         self.addCleanup(shutil.rmtree, base, ignore_errors=True)
         cases = self.DATA["cases"]
-        proc = subprocess.run([sys.executable, "-B", str(PLUGIN / "tests" / "review_runner.py"), str(PLUGIN),
+        proc = subprocess.run([sys.executable, "-B", str(TESTS / "review_runner.py"), str(PLUGIN),
                                str(base), "set-d"], input=json.dumps(cases), text=True, capture_output=True,
                               timeout=900, env={"PATH": os.environ.get("PATH", "/usr/bin:/bin"),
                                                 "HOME": str(base / "home")})
@@ -2507,8 +2508,8 @@ class Catalog(Harness):
     README names the readme row. tests/data/git_abbrev.json: the shortened long options real git 2.54 accepted
     (measured on git 2.54 itself); each is refused."""
 
-    CATALOG = json.loads((PLUGIN / "tests" / "data" / "guard_catalog.json").read_text(encoding="utf-8"))
-    ABBREV = json.loads((PLUGIN / "tests" / "data" / "git_abbrev.json").read_text(encoding="utf-8"))
+    CATALOG = json.loads((TEST_DATA / "guard_catalog.json").read_text(encoding="utf-8"))
+    ABBREV = json.loads((TEST_DATA / "git_abbrev.json").read_text(encoding="utf-8"))
 
     def setUp(self):
         super().setUp()
@@ -2548,7 +2549,7 @@ class Catalog(Harness):
                     self.assertIsNone(self.bash(command))
 
     def test_readme_names_every_not_caught_row(self):
-        readme = (PLUGIN.parent / "README.md").read_text(encoding="utf-8")
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
         for r in self.CATALOG["rows"]:
             if r["status"] == "readme":
                 with self.subTest(row=r["id"]):

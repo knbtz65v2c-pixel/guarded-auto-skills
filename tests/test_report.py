@@ -23,7 +23,7 @@ import _no_system_python  # noqa: E402  (first: stubs for the system Python befo
 def tearDownModule():
     _no_system_python.check()
 
-PLUGIN = Path(__file__).resolve().parent.parent
+from _root import PLUGIN  # noqa: E402
 REPORT = PLUGIN / "report" / "guarded_auto_skills_report.py"
 LAUNCHER = PLUGIN / "hooks" / "run_guard.sh"
 CANARY = "zq-report-canary-5d1e"
@@ -31,8 +31,7 @@ CANARY = "zq-report-canary-5d1e"
 
 def tree(root):
     h = hashlib.sha256()
-    for p in sorted(x for x in Path(root).rglob("*") if x.is_file()
-                    and x.relative_to(root).parts[:2] != ("tests", "__pycache__")):
+    for p in sorted(x for x in Path(root).rglob("*") if x.is_file()):
         h.update(str(p.relative_to(root)).encode() + b"\0" + p.read_bytes() + b"\0")
     return h.hexdigest()
 

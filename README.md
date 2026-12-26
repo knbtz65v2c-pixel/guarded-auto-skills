@@ -35,17 +35,17 @@ Each point below quotes the result of a test run on this release or a count from
 
 - **A published list of what it stops and what it lets through.** 46 destructive commands, 32 safe look-alikes and 6
   known uncaught forms ship with the tests and are fed to the installed hook the way Claude Code does, together with a
-  catalogue of git commands and shell constructs (`plugin/tests/data/guard_catalog.json`). Result:
+  catalogue of git commands and shell constructs (`tests/data/guard_catalog.json`). Result:
   “dangerous denied 46/46, safe silent 32/32, not-caught forms silent 6/6”.
 - **`rm -rf` with a wildcard is checked against the disk.** The wildcard is expanded where the command would run, and
   the command is refused when it would empty your home folder, the working folder, one of its parents or the root —
-  also when the path is written in a different letter case. Count from `plugin/tests/data/review_cases_a.json`: 22
+  also when the path is written in a different letter case. Count from `tests/data/review_cases_a.json`: 22
   commands start with `rm -r`, hold a `*` and have the expected decision `"exp": "deny"`; all 22 are refused, and in 3
   of them the path is written in a different letter case (`PROJ` for `proj`).
 - **Commands expected to pass are let through.** The regression sets that ship with the tests
-  (`plugin/tests/data/review_cases_a.json` to `review_cases_d.json`) hold 1526 cases whose expected decision is
+  (`tests/data/review_cases_a.json` to `review_cases_d.json`) hold 1526 cases whose expected decision is
   `"exp": "allow"`. Count from those files: 1523 are let through; the other 3 are refused, and
-  `plugin/tests/test_plugin.py` names each with its reason.
+  `tests/test_plugin.py` names each with its reason.
 - **A broken guard says so.** If no working Python is found, the hook file is damaged or the interpreter is killed,
   every call shows *guarded-auto-skills is NOT protecting this session*. Result: “'NOT protecting' shown True”.
 - **Logs keep no command or prompt text.** Logs store the length of each input, not the input and not a plain hash of
@@ -59,16 +59,16 @@ Each point below quotes the result of a test run on this release or a count from
 
 - **Опубликованный список: что останавливается и что пропускается.** 46 разрушительных команд, 32 безопасные похожие и
   6 известных непойманных форм поставляются с тестами вместе с каталогом команд git и конструкций оболочки
-  (`plugin/tests/data/guard_catalog.json`) и подаются установленному хуку так же, как это делает Claude Code.
+  (`tests/data/guard_catalog.json`) и подаются установленному хуку так же, как это делает Claude Code.
   Результат: “dangerous denied 46/46, safe silent 32/32, not-caught forms silent 6/6”.
 - **`rm -rf` с шаблоном проверяется по диску.** Шаблон раскрывается там, где выполнилась бы команда, и команда
   отклоняется, если опустошила бы домашнюю папку, рабочую, её родителя или корень — в том числе когда путь написан в
-  другом регистре. Счёт по `plugin/tests/data/review_cases_a.json`: 22 команды начинаются с `rm -r`, содержат `*` и
+  другом регистре. Счёт по `tests/data/review_cases_a.json`: 22 команды начинаются с `rm -r`, содержат `*` и
   имеют ожидаемое решение `"exp": "deny"`; все 22 отклоняются, в 3 из них путь написан другим регистром (`PROJ`
   вместо `proj`).
 - **Команды, которые должны проходить, проходят.** Наборы регрессий, которые поставляются с тестами
-  (`plugin/tests/data/review_cases_a.json` – `review_cases_d.json`), содержат 1526 случаев с ожидаемым решением
-  `"exp": "allow"`. Счёт по этим файлам: 1523 пропускаются; остальные 3 отклоняются, и `plugin/tests/test_plugin.py`
+  (`tests/data/review_cases_a.json` – `review_cases_d.json`), содержат 1526 случаев с ожидаемым решением
+  `"exp": "allow"`. Счёт по этим файлам: 1523 пропускаются; остальные 3 отклоняются, и `tests/test_plugin.py`
   называет каждый с причиной.
 - **Сломанная защита сообщает об этом.** Если рабочего Python нет, файл хука повреждён или интерпретатор убит, каждый
   вызов показывает *guarded-auto-skills is NOT protecting this session*. Результат: “'NOT protecting' shown True”.
@@ -199,10 +199,10 @@ command (read when the command writes that file with `printf`, `echo`, `cat` or 
 is at most 64 KB), configuration that runs a command (the keys under *Git settings that run a command*), commands that
 run shell code (`submodule foreach`, `rebase -x`, `bisect run`, `filter-branch`) and the `git-<command>` form. Long git
 options are read in every shortened form git 2.54 accepts (`--ha` for `--hard`); which forms git accepts was measured
-on git 2.54 itself (the accepted forms are in `plugin/tests/data/git_abbrev.json`), and a form git refuses as ambiguous
+on git 2.54 itself (the accepted forms are in `tests/data/git_abbrev.json`), and a form git refuses as ambiguous
 (`git push --forc`) does not run. Combined short flags (`-qf`, `-xfd`) are read too. Every git command and option the
 git manual describes as losing data without asking, and every shell construct a command can arrive through, is listed
-with its rule or the reason it is not caught in `plugin/tests/data/guard_catalog.json`; the tests follow that list.
+with its rule or the reason it is not caught in `tests/data/guard_catalog.json`; the tests follow that list.
 
 Positional arguments given after `sh -c '…'` are filled in (`$0`, `$1`, `"$@"`), and zsh short forms of `if`,
 `while`, `for` and `repeat` with `{ … }` are read. Programs that run a command string of their own are read too:
@@ -413,11 +413,11 @@ heredoc, here-строку (`<<<`) любого дескриптора (`bash 0<
 запускающие команду (ключи из перечня *Настройки git, запускающие команду*), команды, исполняющие код
 оболочки (`submodule foreach`, `rebase -x`, `bisect run`, `filter-branch`), и форму `git-<команда>`. Длинные ключи git
 читаются во всех сокращениях, которые принимает git 2.54 (`--ha` вместо `--hard`); какие сокращения git принимает,
-измерено на самом git 2.54 (принятые формы — в `plugin/tests/data/git_abbrev.json`), а сокращение, которое git
+измерено на самом git 2.54 (принятые формы — в `tests/data/git_abbrev.json`), а сокращение, которое git
 отвергает как неоднозначное (`git push --forc`), не выполняется. Склеенные короткие ключи (`-qf`, `-xfd`) читаются
 тоже. Каждая команда и ключ git, которые по руководству git теряют данные без вопроса, и каждая конструкция оболочки,
 через которую может прийти команда, перечислены с правилом или причиной, по которой не ловятся, в
-`plugin/tests/data/guard_catalog.json`; тесты идут по этому списку.
+`tests/data/guard_catalog.json`; тесты идут по этому списку.
 
 Аргументы по номеру после `sh -c '…'` подставляются (`$0`, `$1`, `"$@"`), короткие формы zsh для `if`, `while`,
 `for` и `repeat` с `{ … }` читаются. Читаются и программы, которые сами запускают строку-команду: `pwsh -c`, `nu -c`,
@@ -563,7 +563,7 @@ CTL-005 checking a formula, a calculation or a p-value; CTL-006 verifying the so
 crash, a timeout, a rerun). An everyday prompt with the same words mostly gets none. The patterns were fixed first and everyday prompts with
 trigger words were written later: of 50 held-out prompts written after them, 6 do get a reminder (a camping trip's lessons learned, a book club
 review going in circles, the history of Napoleon's mistakes, refactoring a meal plan or a CV, a washing machine that
-crashed; `plugin/tests/data/heldout_reminders_and_hints.json`, held out: the patterns were not tuned on it).
+crashed; `tests/data/heldout_reminders_and_hints.json`, held out: the patterns were not tuned on it).
 
 | Id | Comes when the prompt is about | Example words (English / Russian) | What it reminds |
 |---|---|---|---|
@@ -605,7 +605,7 @@ installed launcher. It was not checked inside a live Claude Code session.
 раньше, бытовые запросы со словами-триггерами написаны позже: из 50 отложенных, написанных после них, напоминание
 получают 6 (уроки прошлого похода,
 книжный клуб «по кругу», история ошибок Наполеона, рефакторинг меню или резюме, стиральная машина, которая упала;
-`plugin/tests/data/heldout_reminders_and_hints.json`, отложенный набор: шаблоны на нём не подстраивались).
+`tests/data/heldout_reminders_and_hints.json`, отложенный набор: шаблоны на нём не подстраивались).
 
 | Код | Приходит, когда запрос о | Слова-примеры (английский / русский) | О чём напоминает |
 |---|---|---|---|
@@ -785,9 +785,9 @@ characters (not counting spaces) get no hint; only the first 4000 characters are
 | everyday hint prompts of the reminder set, 30 (never tuned on) | 4/15 | 0/15 |
 
 **False hints on everyday prompts:** on the 40 everyday hint prompts (everyday topics: a recipe, a
-shopping list, history, travel; `plugin/tests/data/hints_everyday_heldout.json`), 12 of 40 (30%) got a
+shopping list, history, travel; `tests/data/hints_everyday_heldout.json`), 12 of 40 (30%) got a
 hint although none is about the work the skills cover; of the 30 everyday hint prompts of the reminder set
-(`plugin/tests/data/heldout_reminders_and_hints.json`), 4 got a hint.
+(`tests/data/heldout_reminders_and_hints.json`), 4 got a hint.
 
 A prompt about something else that shares a word with a skill (a marathon long run, a judging panel in sport, a car
 inspection report, fog and visibility, flu isolation) can still name that skill. A prompt about a skill's own work
@@ -843,7 +843,7 @@ only for that session (see *Configure*).
 ## What it does not catch
 
 The guard is a safety net, not a security boundary. Each form below is listed in
-`plugin/tests/data/guard_catalog.json` with its reason; the tests check that it still passes, so if one starts being
+`tests/data/guard_catalog.json` with its reason; the tests check that it still passes, so if one starts being
 caught, the test fails and this list is updated.
 
 - Git commands whose earlier state git keeps: `branch -f`, `checkout -B`, `switch -C`, `update-ref <ref> <new>`
@@ -1194,7 +1194,7 @@ rm -r ~/.claude/plugins/data/guarded-auto-skills-guarded-auto-skills
 ## Tests
 
 ```bash
-cd guarded-auto-skills/plugin && python3.11 -m unittest discover -s tests -v
+cd guarded-auto-skills && python3.11 -B -m unittest discover -s tests -v
 ```
 
 Use Python 3.11 or newer (`python3.11`, `python3.12`, `python3.13`, `python3.14`); a bare `python3` may be an older one.

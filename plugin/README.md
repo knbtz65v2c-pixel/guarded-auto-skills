@@ -17,7 +17,9 @@ claude plugin install guarded-auto-skills --marketplace ./guarded-auto-skills
 - `hooks/hint/` — skill hints without a model (`skill_hint.py`, calibrated `threshold.json`); started as
   `run_guard.sh hint` on `UserPromptSubmit`; off by default, on only with `GUARDED_AUTO_SKILLS_HINTS=on`.
 - `skills/` — skills loaded automatically.
-- `tests/` — `python3.11 -m unittest discover -s tests -v` (Python 3.11 or newer; a bare `python3` may be older).
+
+The tests are not shipped in this folder: they are in `tests/` one level up and run from there with
+`python3.11 -B -m unittest discover -s tests -v` (Python 3.11 or newer; a bare `python3` may be older).
 
 Logs and state go to `CLAUDE_PLUGIN_DATA`, never into this folder. Prompt and command text is not
 stored, and neither is a plain hash of it: the decision log keeps the length only, and the observation and

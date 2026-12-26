@@ -8,7 +8,7 @@
     {
       "name": "guarded-auto-skills",
       "source": "./plugin",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "description": "Blocks destructive shell commands before they run, adds short reminders about known error classes to prompts, and ships a skills folder."
     }
   ]
