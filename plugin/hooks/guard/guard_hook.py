@@ -7,6 +7,7 @@ SessionStart - the session note with the CTL-008 reminder.
 import datetime as dt
 import fcntl
 import fnmatch
+import functools
 import hashlib
 import hmac
 import json
@@ -911,11 +912,18 @@ def _real(path):
 
 
 def _shell_words(command, posix):
+    return list(_shell_words_cached(command, posix))
+
+
+@functools.lru_cache(maxsize=64)
+def _shell_words_cached(command, posix):
+    # The same text is split several times while one command is read (segments, pipelines, tokens); the result
+    # depends only on the text and the mode, so a long command is split once per mode. A ValueError is not cached.
     lexer = shlex.shlex(command, posix=posix, punctuation_chars=";&|\n")
     lexer.whitespace = " \t\r"
     lexer.whitespace_split = True
     lexer.commenters = ""
-    return list(lexer)
+    return tuple(lexer)
 
 
 def _amp_groups(command, raw):
@@ -3788,13 +3796,73 @@ def _limit_data_free(command):
     return LIMIT_DATA_OPTION.sub(" ", body) + "\n" + "\n".join(kept)
 
 
+UNREAD_ANSI = re.compile(r"\$'((?:[^'\\]|\\.)*)'", re.S)
+UNREAD_ESCAPE = re.compile(r"\\(x[0-9A-Fa-f]{1,2}|u[0-9A-Fa-f]{1,4}|U[0-9A-Fa-f]{1,8}|[0-7]{1,3}|.)", re.S)
+UNREAD_EXPANSION = re.compile(r"\$\{[^}]*\}|\$[A-Za-z_][A-Za-z0-9_]*|\$[@*#?!$0-9-]")
+UNREAD_SUBST_AS_COMMAND = re.compile(r"(?:^|[;&|(\n`{])\s*(?:[A-Za-z_][A-Za-z0-9_]*=\S*\s+)*[\"']*(?:\$\(|`|<\()")
+UNREAD_SEGMENT = re.compile(r"\$\(|<\(|>\(|[;&|(){}\n`]")
+UNREAD_GLOB_TARGETS = ("rm", "srm", "rmdir", "unlink", "shred", "git", "xargs", "find", "fd", "eval", "source")
+UNREAD_CODE_RUNNERS = frozenset(("eval", "source", ".", "osascript")) | AWKS
+UNREAD_LAUNCHERS = frozenset(("run", "script", "sandbox-exec", "flock", "repeat"))
+
+
+def _unread_plain(text):
+    """The text with shell quoting taken away: $'...' escapes decoded, quotes, backslashes and $-expansions removed.
+    Used only when a command could not be read to the end, so that a word spelled with quotes (g''it), a backslash
+    or an escape ($'\\x67it') is still seen as that word."""
+    def ansi(m):
+        def one(e):
+            s = e.group(1)
+            try:
+                if s[0] in "xuU":
+                    return chr(int(s[1:], 16))
+                if s[0] in "01234567":
+                    return chr(int(s, 8))
+            except (ValueError, OverflowError):
+                return ""
+            return {"n": "\n", "t": "\t", "r": "\r"}.get(s, s)
+        return UNREAD_ESCAPE.sub(one, m.group(1))
+    text = UNREAD_ANSI.sub(ansi, text)
+    text = UNREAD_EXPANSION.sub("", text)
+    return text.replace("\\\n", "").replace("\\", "").replace("'", "").replace('"', "")
+
+
+def _unread_runs_code(text):
+    """True when an unread command may run code the guard did not read: the output of a command substitution used
+    as a command, or a segment whose program (after wrappers and launchers such as `uv run`) is a shell,
+    PowerShell, an interpreter, awk, osascript, eval or source, or a program name with glob characters that matches a program of a rule."""
+    if UNREAD_SUBST_AS_COMMAND.search(text):
+        return True
+    for segment in UNREAD_SEGMENT.split(text):
+        words = segment.split()
+        i = 0
+        while i < len(words):
+            word = words[i]
+            if re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*=.*", word, re.S) or word.startswith("-") or word.isdigit():
+                i += 1
+                continue
+            name = word.rsplit("/", 1)[-1].lower()
+            if name in WRAPPERS or name in LAUNCHER_RUN or name in UNREAD_LAUNCHERS:
+                i += 1
+                continue
+            if (name in SHELLS or name in SHELL_LIKE or name in UNREAD_CODE_RUNNERS or INTERPRETERS.match(name)
+                    or (set(name) & set("?*[") and any(fnmatch.fnmatchcase(p, name) for p in UNREAD_GLOB_TARGETS))):
+                return True
+            break
+    return False
+
+
 def _limit_rule(command, rm_budget=True):
+    # A command the guard could not read to the end. Besides the plain words of the rules, refuse it when the same
+    # words appear once shell quoting is taken away, or when it may run code the guard did not read; the full
+    # reading refuses such commands, so a limit of the reading does not let them through.
     text = _limit_data_free(command)
-    if rm_budget and RM_ANY_WORD.search(text):
+    plain = _unread_plain(text)
+    if rm_budget and (RM_ANY_WORD.search(text) or RM_ANY_WORD.search(plain)):
         return "rm-recursive-glob-budget-exceeded"
-    if not rm_budget and _rm_looks_recursive_force(text):
+    if not rm_budget and (_rm_looks_recursive_force(text) or _rm_looks_recursive_force(plain)):
         return "rm-recursive-unparsed-target"
-    return TOO_COMPLEX_RULE if _risky(text) else None
+    return TOO_COMPLEX_RULE if _risky(text) or _risky(plain) or _unread_runs_code(plain) else None
 
 
 def _budget_rule():

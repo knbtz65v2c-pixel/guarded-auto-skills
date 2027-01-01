@@ -2,7 +2,6 @@
 name: detection-report
 description: Build the guarded-auto-skills detection report - a read-only summary, without any model call, of the commands the guard blocked, the reminders it gave and the guard's own health, as one queue of probable errors where every unavailable source is shown as unknown with its reason. Use when the user asks what the guard caught, for a guard or detection report, or whether the guard is working. Do not use to review code, to run tests, or to change any guard setting.
 disable-model-invocation: true
-allowed-tools: Bash(sh "${CLAUDE_PLUGIN_ROOT}/hooks/run_guard.sh" report *)
 ---
 
 # guarded-auto-skills detection report

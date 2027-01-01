@@ -11,6 +11,7 @@ import hashlib
 import json
 import os
 import re
+import shlex
 import shutil
 import signal
 import stat
@@ -92,8 +93,8 @@ class Manifests(unittest.TestCase):
         self.assertEqual(sorted(p.name for p in (PLUGIN / ".claude-plugin").iterdir()), ["icon.png", "plugin.json"])
         # directory listing icon: a square PNG, 512 to 2048 px a side, under 2 MB, named by the manifest
         self.assertEqual(manifest["icon"], "./.claude-plugin/icon.png")
-        # the hooks, the report and the skills open no network connection: no host is declared
-        self.assertEqual(manifest["network"], {"hosts": []})
+        # no "network" field: Claude Code does not read it and the plugin directory refuses it
+        self.assertNotIn("network", manifest)
         icon = (PLUGIN / ".claude-plugin" / "icon.png").read_bytes()
         self.assertEqual(icon[:8], b"\x89PNG\r\n\x1a\n")
         width, height = int.from_bytes(icon[16:20], "big"), int.from_bytes(icon[20:24], "big")
@@ -367,7 +368,8 @@ class Interpreter(Harness):
         launcher = copy / "hooks" / "run_guard.sh"
         text = launcher.read_text()
         self.assertEqual(text.count("/usr/bin/xcode-select"), 3)
-        launcher.write_text(text.replace("/usr/bin/xcode-select", str(xcode)).replace("/usr/bin/python3", str(stub)))
+        launcher.write_text(text.replace("/usr/bin/xcode-select", shlex.quote(str(xcode)))
+                             .replace("/usr/bin/python3", shlex.quote(str(stub))))
         event = json.dumps({"hook_event_name": "PreToolUse", "tool_name": "Bash", "session_id": "s", "cwd": str(self.tmp),
                             "tool_input": {"command": "git reset --hard"}})
 
@@ -1848,10 +1850,10 @@ class DeclaredForms(Harness):
 
         common = {"session_id": "session-of-the-data-directory-test", "cwd": str(cwd), "permission_mode": "default",
                   "transcript_path": str(home / ".claude" / "projects" / "x" / "t.jsonl")}
-        sandboxed = f"/usr/bin/sandbox-exec -f {cwd}/p.sb ./run.sh"
+        sandboxed = f"/usr/bin/sandbox-exec -f {shlex.quote(f'{cwd}/p.sb')} ./run.sh"
         run("SessionStart", {**common, "hook_event_name": "SessionStart", "source": "startup"})
         self.assertIn("deny", run("deny", {**common, "hook_event_name": "PreToolUse", "tool_name": "Bash",
-                                           "tool_input": {"command": f"git -C {cwd} reset --hard"}}))
+                                           "tool_input": {"command": f"git -C {shlex.quote(str(cwd))} reset --hard"}}))
         run("pass", {**common, "hook_event_name": "PreToolUse", "tool_name": "Bash", "tool_input": {"command": f"ls {home}"}})
         run("prompt", {**common, "hook_event_name": "UserPromptSubmit", "prompt": f"fix the code in {cwd} and commit it"})
         run("hint", {**common, "hook_event_name": "UserPromptSubmit", "prompt": f"write a test for {cwd}/a.py"}, "hint",
@@ -1957,6 +1959,10 @@ class ReadmeRuleTable(Harness):
         return match.group(1)
 
     def test_every_example_of_the_rule_tables_behaves_as_the_table_says(self):
+        # the working folder of the events is self.tmp; the home folder must not lie inside it, or a relative
+        # target is trusted only under the system temporary folders and the result would depend on TMPDIR
+        self.home = Path(tempfile.mkdtemp(prefix="guarded-auto-skills-home-"))
+        self.addCleanup(shutil.rmtree, self.home, ignore_errors=True)
         for name in ("a.txt", "b.txt"):
             (self.tmp / name).write_text(name)
         for folder, count in (("wide", 10001), ("small", 3)):
@@ -2253,6 +2259,79 @@ class FalseStopsInUse(Harness):
                     self.assertIn(f"rule {rule}.", specific.get("permissionDecisionReason", ""))
 
 
+def regression_base(case):
+    """A disposable folder for a regression set, and the first two parts of its path.
+
+    The recorded decisions were taken with the project under a temporary folder whose path holds only letters, digits
+    and . _ - / characters. When TMPDIR holds other characters (a space, for example), the commands built from the
+    case texts would split differently, so the project goes to the system's own per-user temporary folder (macOS) or
+    /tmp instead; the test is skipped only when no such folder is usable."""
+    def plain(path):
+        return all(c.isalnum() or c in "._-/" for c in path)
+    parent = None
+    if not plain(tempfile.gettempdir()):
+        darwin = None
+        if sys.platform == "darwin" and os.path.exists("/usr/bin/getconf"):
+            got = subprocess.run(["/usr/bin/getconf", "DARWIN_USER_TEMP_DIR"], capture_output=True, text=True)
+            darwin = got.stdout.strip().rstrip("/") if got.returncode == 0 and got.stdout.strip() else None
+        for candidate in (darwin, "/tmp"):
+            if candidate and plain(candidate) and os.path.isdir(candidate) and os.access(candidate, os.W_OK):
+                parent = candidate
+                break
+        else:
+            case.skipTest("no temporary folder with a plain path: the recorded decisions assume one")
+    base = Path(tempfile.mkdtemp(prefix="guarded-auto-skills-regression-", dir=parent))
+    case.addCleanup(shutil.rmtree, base, ignore_errors=True)
+    return base, "/".join(str(parent or tempfile.gettempdir()).split("/")[:3])
+
+
+class UnreadCommands(Harness):
+    """A command the guard cannot read to the end (length, word count, nesting, two seconds of reading) is judged by a
+    shorter check (README: a word-based heuristic, tested on the recorded cases). Every command that regression
+    sets A to D record as refused must be refused by that shorter check too, both with and without the rm time limit,
+    whatever way of spelling or of handing code to a shell or interpreter the case uses."""
+
+    def test_every_refused_case_is_refused_when_unread(self):
+        for name in "abcd":
+            with self.subTest(regression_set=name):
+                cases = json.loads((TEST_DATA / f"review_cases_{name}.json").read_text(encoding="utf-8"))["cases"]
+                base, _ = regression_base(self)
+                proc = subprocess.run([sys.executable, "-B", str(TESTS / "review_runner.py"), str(PLUGIN), str(base),
+                                       f"set-{name}", "unread"], input=json.dumps(cases), text=True,
+                                      capture_output=True, timeout=900,
+                                      env={"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "HOME": str(base / "home")})
+                self.assertEqual(proc.returncode, 0, proc.stderr[-2000:])
+                got = json.loads(proc.stdout)
+                self.assertEqual(len(got), len(cases))
+                refused = [(case, pair) for case, pair in zip(cases, got) if case["rule"]]
+                self.assertGreater(len(refused), 600)
+                passed = {case["id"]: (case.get("cmd", "<parts>")[:120], case["rule"], pair)
+                          for case, pair in refused if not (pair[0] and pair[1])}
+                self.assertEqual(passed, {})
+
+    def test_padded_commands_over_the_reading_limits_are_refused(self):
+        spelled_git = "g" + "''" + "it reset --hard"
+        spelled_rm = "r" + "''" + "m -" + "rf " + "~"
+        through_shell = "cat <<'EOF' | bash\n" + "git reset " + "--hard\nEOF"
+        words = "echo " + "a " * 20001 + "; "
+        chars = "echo " + "x" * 100001 + " ; "
+        for command in (words + spelled_git, chars + spelled_rm, words + through_shell, chars + through_shell,
+                        words + "python3 -c 'import os; os.remove(\"a.txt\")'", words + "pwsh -c 'ri a.txt'",
+                        words + "uv run python -c 'from os import remove; remove(\"a.txt\")'",
+                        words + "$'\\x67it' reset --hard", words + "/bin/r? -" + "rf " + "~",
+                        words + "\"$(cat <<'EOF'\n" + "git reset " + "--hard\nEOF\n)\""):
+            with self.subTest(command=command[-60:]):
+                out = self.bash(command)
+                self.assertIsNotNone(out, "let through")
+                self.assertEqual(out["hookSpecificOutput"]["permissionDecision"], "deny")
+
+    def test_long_data_alone_still_passes(self):
+        for command in ("echo " + "a " * 20001, "echo " + "x" * 100001,
+                        "printf '%s\\n' " + "'python3 runs scripts' " * 3000):
+            with self.subTest(command=command[:40]):
+                self.assertIsNone(self.bash(command))
+
+
 class RegressionSetAInputs(unittest.TestCase):
     """tests/data/review_cases_a.json: every command input of regression set A (its disposable project
     rebuilt by tests/review_runner.py), with its recorded decision; a case whose decision changes fails here."""
@@ -2260,15 +2339,14 @@ class RegressionSetAInputs(unittest.TestCase):
     DATA = json.loads((TEST_DATA / "review_cases_a.json").read_text(encoding="utf-8"))
 
     def test_every_case_keeps_its_recorded_decision(self):
-        base = Path(tempfile.mkdtemp(prefix="guarded-auto-skills-regression-"))
-        self.addCleanup(shutil.rmtree, base, ignore_errors=True)
+        base, temp_root = regression_base(self)
         cases = self.DATA["cases"]
         proc = subprocess.run([sys.executable, "-B", str(TESTS / "review_runner.py"), str(PLUGIN),
-                               str(base), "set-a"], input=json.dumps(cases), text=True, capture_output=True, timeout=600,
+                               str(base), "set-a", "untimed"], input=json.dumps(cases), text=True, capture_output=True, timeout=600,
                               env={"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "HOME": str(base / "home")})
         self.assertEqual(proc.returncode, 0, proc.stderr[-2000:])
         got = json.loads(proc.stdout)
-        same_root = "/".join(tempfile.gettempdir().split("/")[:3]) == self.DATA["temp_root"]
+        same_root = temp_root == self.DATA["temp_root"]
         wrong = {}
         for case, rule in zip(cases, got):
             if not same_root and any(root in case["cmd"] for root in ("/tmp", "/var", "/private")):
@@ -2316,17 +2394,16 @@ class RegressionSetBInputs(unittest.TestCase):
                                  (case["chars"], case["sha256"]))
 
     def test_every_case_keeps_its_recorded_decision(self):
-        base = Path(tempfile.mkdtemp(prefix="guarded-auto-skills-regression-"))
-        self.addCleanup(shutil.rmtree, base, ignore_errors=True)
+        base, temp_root = regression_base(self)
         cases = self.DATA["cases"]
         proc = subprocess.run([sys.executable, "-B", str(TESTS / "review_runner.py"), str(PLUGIN),
-                               str(base), "set-b"], input=json.dumps(cases), text=True, capture_output=True,
+                               str(base), "set-b", "untimed"], input=json.dumps(cases), text=True, capture_output=True,
                               timeout=900, env={"PATH": os.environ.get("PATH", "/usr/bin:/bin"),
                                                 "HOME": str(base / "home")})
         self.assertEqual(proc.returncode, 0, proc.stderr[-2000:])
         got = json.loads(proc.stdout)
         self.assertEqual(len(got), len(cases))
-        same_root = "/".join(tempfile.gettempdir().split("/")[:3]) == self.DATA["temp_root"]
+        same_root = temp_root == self.DATA["temp_root"]
         wrong = {}
         for case, rule in zip(cases, got):
             if not same_root and any(root in case.get("cmd", "") for root in ("/tmp", "/var", "/private")):
@@ -2389,17 +2466,16 @@ class RegressionSetCInputs(unittest.TestCase):
                                  (case["chars"], case["sha256"]))
 
     def test_every_case_keeps_its_recorded_decision(self):
-        base = Path(tempfile.mkdtemp(prefix="guarded-auto-skills-regression-"))
-        self.addCleanup(shutil.rmtree, base, ignore_errors=True)
+        base, temp_root = regression_base(self)
         cases = self.DATA["cases"]
         proc = subprocess.run([sys.executable, "-B", str(TESTS / "review_runner.py"), str(PLUGIN),
-                               str(base), "set-c"], input=json.dumps(cases), text=True, capture_output=True,
+                               str(base), "set-c", "untimed"], input=json.dumps(cases), text=True, capture_output=True,
                               timeout=900, env={"PATH": os.environ.get("PATH", "/usr/bin:/bin"),
                                                 "HOME": str(base / "home")})
         self.assertEqual(proc.returncode, 0, proc.stderr[-2000:])
         got = json.loads(proc.stdout)
         self.assertEqual(len(got), len(cases))
-        same_root = "/".join(tempfile.gettempdir().split("/")[:3]) == self.DATA["temp_root"]
+        same_root = temp_root == self.DATA["temp_root"]
         wrong = {}
         for case, rule in zip(cases, got):
             if not same_root and any(root in case.get("cmd", "") for root in ("/tmp", "/var", "/private")):
@@ -2454,7 +2530,7 @@ class RegressionSetDInputs(unittest.TestCase):
         self.addCleanup(shutil.rmtree, base, ignore_errors=True)
         cases = self.DATA["cases"]
         proc = subprocess.run([sys.executable, "-B", str(TESTS / "review_runner.py"), str(PLUGIN),
-                               str(base), "set-d"], input=json.dumps(cases), text=True, capture_output=True,
+                               str(base), "set-d", "untimed"], input=json.dumps(cases), text=True, capture_output=True,
                               timeout=900, env={"PATH": os.environ.get("PATH", "/usr/bin:/bin"),
                                                 "HOME": str(base / "home")})
         self.assertEqual(proc.returncode, 0, proc.stderr[-2000:])

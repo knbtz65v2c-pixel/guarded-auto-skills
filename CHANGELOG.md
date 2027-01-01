@@ -2,6 +2,27 @@
 
 All notable changes to guarded-auto-skills are listed here. Versions follow semantic versioning.
 
+## 0.1.4 — 2027-01-01
+
+### Changed
+- Each hook registration is one literal shell command: `/bin/sh "${CLAUDE_PLUGIN_ROOT}/hooks/run_guard.sh"` with an optional mode word, instead of the shell `case` test of 0.1.3. The change is made so that the plugin directory's validator can follow the launcher path; `claude plugin validate --strict` passes locally, the directory itself has not yet checked 0.1.4.
+- The Bash PreToolUse hook sets `"onFailure": "block"`: when its launcher cannot be started, Claude Code 2.1.295 or newer refuses the command. The launcher-unavailable line that 0.1.3 printed is gone; Claude Code reports the failed hook itself.
+- The `detection-report` skill no longer has an `allowed-tools` line: the skill grants no tool permission of its own, and the report command follows Claude Code's ordinary permission rules and may require approval. The plugin directory accepts `allowed-tools` beyond Read, Grep, Glob and LS only from verified publishers.
+- The `guard-blocked-command` skill names the ways of slipping past the guard in words instead of as literal command forms; the plugin directory read the literal forms as a download-and-run command. The instruction itself is unchanged.
+- Claude Code 2.1.295 or newer is now required (was 2.1.94): older versions do not support `onFailure`, and there a launcher that cannot be started would not refuse the command. Update Claude Code before installing 0.1.4.
+
+### Fixed
+- A command the guard cannot read to the end (length, word count, nesting or two seconds of reading) is judged by a shorter check. In 0.1.3 and earlier that check refused fewer commands than the full reading, so some dangerous commands past a reading limit were not refused. It now also reads the text with quoting taken away and refuses an unread command that runs code through a shell, PowerShell, an interpreter, awk, `osascript`, `eval`, `source` or a command substitution used as a command. It remains a word-based heuristic, not the full reading: it refuses all 8 495 commands that regression sets A to D record as refused (217 of them were not refused before); other spellings are not covered by that check.
+- Reading a long command split the same text into words up to seven times; it is now split once per mode, about three times faster for a command of 99 000 characters. Close to the two-second limit this changed which rule named a refusal.
+
+### Removed
+- The `network` field of `plugin.json`. Claude Code does not read it, and the plugin directory accepts it only from verified publishers.
+
+### Tests
+- The tests no longer depend on the path of the temporary folder: paths put into command text are quoted, the regression sets keep their project under a temporary folder with a plain path, and the README rule-table test keeps the home folder outside the working folder.
+- The regression-set tests read each case with a reading time of an hour (`review_runner.py … untimed`), so the rule of a case no longer depends on how busy the machine is; the limits of length, word count and nesting still apply. A new test checks the shorter check itself against every refused case of the four sets, and padded commands through the launcher.
+- The full suite has 242 tests (`python3.11 -B -m unittest discover -s tests`). Measured on one macOS machine, one full run each: all pass on Python 3.11 and 3.14, both with the default temporary folder and with a temporary folder whose path holds a space and lies outside /tmp, /var/tmp and /var/folders. `claude plugin validate --strict` passes for `./plugin` and `.` (Claude Code 2.1.358). Not tested: Linux, and Claude Code versions before 2.1.358.
+
 ## 0.1.3 — 2027-01-01
 
 ### Fixed

@@ -30,27 +30,19 @@ ROUTES = {
     "PostToolUseFailure": (("post", "silent"),),
     "UserPromptSubmit": (("", "silent"), ("hint", "hint")),
 }
-FAILURE_TEXT = "guarded-auto-skills: plugin hook launcher unavailable (missing or invalid CLAUDE_PLUGIN_ROOT)"
-
-
 def expected_hook_command(event, mode):
-    # Only the exported environment variable is expanded by the POSIX shell.
-    # The shell input is this fixed command, and event stdin remains untouched
-    # until the launcher script reads it.
-    return ('case "$CLAUDE_PLUGIN_ROOT" in /*) '
-            'if [ -f "$CLAUDE_PLUGIN_ROOT/hooks/run_guard.sh" ] '
-            '&& [ -r "$CLAUDE_PLUGIN_ROOT/hooks/run_guard.sh" ]; '
-            'then exec /bin/sh "$CLAUDE_PLUGIN_ROOT/hooks/run_guard.sh"'
-            + (" " + mode if mode else "")
-            + "; fi ;; esac; printf '%s\\n' '" + FAILURE_TEXT
-            + "' >&2; exit " + ("2" if event == "PreToolUse" else "1"))
+    # One literal path under ${CLAUDE_PLUGIN_ROOT}, in double quotes, run by /bin/sh: the
+    # directory validator can follow it, and the event JSON on stdin reaches only the launcher.
+    return '/bin/sh "${CLAUDE_PLUGIN_ROOT}/hooks/run_guard.sh"' + (" " + mode if mode else "")
 
 
 def assert_hook_contract(case, spec):
     expected = {}
     for event, routes in ROUTES.items():
         group = {"hooks": [
-            {"type": "command", "command": expected_hook_command(event, mode), "timeout": 10}
+            dict({"type": "command", "command": expected_hook_command(event, mode), "timeout": 10},
+                 # a PreToolUse hook that fails to start (no launcher) blocks the Bash call
+                 **({"onFailure": "block"} if event == "PreToolUse" else {}))
             for mode, _ in routes
         ]}
         if event in {"PreToolUse", "PostToolUse", "PostToolUseFailure"}:
@@ -83,12 +75,12 @@ class HookRegistration(unittest.TestCase):
                                 "daemon or the derived columns.") if mode == "hint" else "hi"
         return json.dumps(fields, ensure_ascii=False)
 
-    def run_registered(self, command, event_name, mode, base, env):
+    def run_registered(self, command, event_name, mode, base, env, stdin=None):
         # Claude Code's POSIX shell form passes the fixed command string to
         # sh -c and exports the root. Emulate that documented contract locally.
         try:
             return subprocess.run(["/bin/sh", "-c", command], shell=False,
-                                  input=self.event(event_name, mode, base), text=True,
+                                  input=self.event(event_name, mode, base) if stdin is None else stdin, text=True,
                                   capture_output=True, cwd=base, env=env, timeout=60)
         except subprocess.TimeoutExpired:
             self.fail(f"registered {event_name}/{mode} did not return within 60 seconds")
@@ -146,10 +138,13 @@ class HookRegistration(unittest.TestCase):
             self.assertEqual(count, 7)
 
     def test_missing_invalid_root_never_starts_bare_shell_on_stdin(self):
+        # Without a launcher the command fails before any JSON is read as shell text; the
+        # PreToolUse hook then blocks through "onFailure": "block" (checked by the contract).
         spec = self.spec()
         assert_hook_contract(self, spec)
         with tempfile.TemporaryDirectory(prefix="gas-registration-invalid-") as directory:
             base = Path(directory)
+            marker = base / "stdin-ran-as-shell"
             for root in (None, "", "relative", str(base / "missing-launcher")):
                 for event_name, routes in ROUTES.items():
                     for index, (_, mode) in enumerate(routes):
@@ -160,17 +155,20 @@ class HookRegistration(unittest.TestCase):
                             if root is not None:
                                 env["CLAUDE_PLUGIN_ROOT"] = root
                             command = spec["hooks"][event_name][0]["hooks"][index]["command"]
-                            result = self.run_registered(command, event_name, mode, base, env)
-                            self.assertEqual(result.returncode, 2 if event_name == "PreToolUse" else 1)
+                            result = self.run_registered(command, event_name, mode, base, env,
+                                                         stdin=f"touch '{marker}'\n")
+                            self.assertNotEqual(result.returncode, 0)
+                            self.assertNotEqual(result.returncode, 2, "exit 2 would come from the launcher")
                             self.assertEqual(result.stdout, "")
-                            self.assertEqual(result.stderr.strip(), FAILURE_TEXT)
+                            self.assertIn("run_guard.sh", result.stderr)
                             self.assertFalse(data.exists())
+                            self.assertFalse(marker.exists(), "event stdin was executed as shell text")
 
     def test_contract_rejects_mutants_as_assertion_failures_without_execution(self):
         spec = self.spec()
         assert_hook_contract(self, spec)
-        for name in ("bare_sh", "unexpected_args", "inline_placeholder", "unquoted_root",
-                     "wrong_mode", "pretool_no_denial", "missing_hook"):
+        for name in ("bare_sh", "unexpected_args", "variable_without_braces", "unquoted_root",
+                     "wrong_mode", "pretool_no_block", "onfailure_elsewhere", "missing_hook"):
             with self.subTest(mutant=name):
                 changed = copy.deepcopy(spec)
                 hook = changed["hooks"]["PreToolUse"][0]["hooks"][0]
@@ -178,15 +176,17 @@ class HookRegistration(unittest.TestCase):
                     hook["command"] = "sh"
                 elif name == "unexpected_args":
                     hook["args"] = []
-                elif name == "inline_placeholder":
-                    hook["command"] = hook["command"].replace("$CLAUDE_PLUGIN_ROOT", "${CLAUDE_PLUGIN_ROOT}")
+                elif name == "variable_without_braces":
+                    hook["command"] = hook["command"].replace("${CLAUDE_PLUGIN_ROOT}", "$CLAUDE_PLUGIN_ROOT")
                 elif name == "unquoted_root":
                     hook["command"] = hook["command"].replace(
-                        '"$CLAUDE_PLUGIN_ROOT/hooks/run_guard.sh"', '$CLAUDE_PLUGIN_ROOT/hooks/run_guard.sh')
+                        '"${CLAUDE_PLUGIN_ROOT}/hooks/run_guard.sh"', '${CLAUDE_PLUGIN_ROOT}/hooks/run_guard.sh')
                 elif name == "wrong_mode":
                     changed["hooks"]["UserPromptSubmit"][0]["hooks"][1]["command"] = expected_hook_command("UserPromptSubmit", "")
-                elif name == "pretool_no_denial":
-                    hook["command"] = hook["command"].removesuffix("2") + "0"
+                elif name == "pretool_no_block":
+                    del hook["onFailure"]
+                elif name == "onfailure_elsewhere":
+                    changed["hooks"]["PostToolUse"][0]["hooks"][0]["onFailure"] = "block"
                 else:
                     changed["hooks"]["PreToolUse"][0]["hooks"].clear()
                 with self.assertRaises(AssertionError):

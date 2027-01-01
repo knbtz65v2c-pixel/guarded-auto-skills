@@ -79,19 +79,24 @@ Each point below quotes the result of a test run on this release or a count from
 
 ## Requirements
 
-- Claude Code **2.1.94 or newer**, with plugin support; a current release is recommended.
-  This conservative version floor follows the [Claude Code changelog](https://code.claude.com/docs/en/changelog):
-  2.1.78 added persistent plugin data and 2.1.94 fixed failures with an unset plugin root. It is not a claim
-  that this plugin has been runtime-tested on all versions from that floor. Version 0.1.2 was tried
-  on one machine with Claude Code 2.1.351. The [hook reference](https://code.claude.com/docs/en/hooks#exec-form-and-shell-form) and
+- Claude Code **2.1.295 or newer**, with plugin support; a current release is recommended.
+  This floor comes from the [hook reference](https://code.claude.com/docs/en/hooks#block-the-action-when-a-hook-fails):
+  the Bash PreToolUse hook sets `"onFailure": "block"`, which Claude Code supports from 2.1.295. With it, a launcher
+  that cannot be started (for example, without a plugin root) refuses the Bash command; in older versions, by the
+  same reference, such a failure is a non-blocking error and the command runs. If you used an earlier version of
+  this plugin with Claude Code older than 2.1.295, update Claude Code before installing 0.1.4. The floor is taken
+  from the documentation; the only version this plugin was run on is Claude Code 2.1.358 (one machine), and it is
+  not a claim that every version from 2.1.295 has been tried. The
   [manifest reference](https://code.claude.com/docs/en/plugins/manifest-reference#where-each-variable-resolves)
-  specify shell-form hooks and the exported plugin environment variables. Our registration uses a fixed shell
-  command and the quoted runtime variable `"$CLAUDE_PLUGIN_ROOT"`, not an inline path placeholder or the
-  exec-form `args` field introduced in 2.1.139. JSON arrives on stdin as data to the wrapper.
-  A missing/relative plugin root or inaccessible launcher is reported as a hook failure; the Bash PreToolUse
-  hook exits 2 (deny), rather than silently proceeding when the launcher cannot be located.
-  Минимальная рекомендуемая основа — Claude Code 2.1.94, но совместимость со всеми версиями начиная с неё
-  не проверялась. Нужны shell-хуки с переменной среды CLAUDE_PLUGIN_ROOT; если её нет, обновите Claude Code.
+  specifies shell-form hooks and the plugin-root placeholder. Each registration is one fixed shell command,
+  `/bin/sh "${CLAUDE_PLUGIN_ROOT}/hooks/run_guard.sh"` with an optional mode word; it does not use the exec-form
+  `args` field. JSON arrives on stdin as data to the launcher. Measured with Claude Code 2.1.358: a plugin root
+  holding spaces, quotes, `$`, backticks and backslashes reached the launcher as one unchanged path, and with the
+  launcher missing the Bash command was refused.
+  Нужен Claude Code 2.1.295 или новее: с этой версии, по справочнику хуков, работает `"onFailure": "block"`, и
+  сбой запуска защиты отказывает команде; в более старых версиях команда при таком сбое выполняется. Если вы
+  пользовались прежней версией плагина с Claude Code старше 2.1.295, обновите Claude Code до установки 0.1.4.
+  Нижняя граница взята из документации; проверен плагин только на Claude Code 2.1.358 (один компьютер).
 - macOS or Linux, `sh`, and Python 3.11 or newer on `PATH`. Windows is not supported. The `python3` that comes with
   macOS is too old: install a current Python, for example from python.org or with your package manager.
 
@@ -150,7 +155,7 @@ command in the fourth column was let through.
 | `find-exec-delete` | `find … -exec rm` (also `rmdir`, `unlink`, `shred`, `git rm -f`, `-execdir`, `-ok`, `-exec sh -c 'rm …'`), `fd -x rm`, a list of files from `find`, `gfind`, `fd`, `fdfind`, `ls`, `gls`, `lsd`, `exa`, `eza`, `tree`, `locate`, `mdfind`, `rg --files`, `git ls-files` / `ls-tree` / `ls-remote` / `diff` / `diff-files` / `diff-index` / `status` / `grep` (also with `-z` / `-print0`) piped into `xargs` that runs `rm`, `rmdir`, `unlink`, `shred` or `srm` | `find . -type f -exec rm {} +` | `find . -type f -exec grep -l x {} +` |
 | `interpreter-inline-delete` | inline code of Python, Node, Deno, Bun, Perl, Ruby (also `irb`), PHP, Lua, R, Tcl (`tclsh`, `wish`, `expect`), Julia, Swift, awk, AppleScript or PowerShell that calls a delete, hands a command that deletes to a run call or runs a destructive command, in the spellings listed under *Interpreter code the guard reads* (a command in backticks, `qx(…)`, `%x(…)` or before awk `| getline` is read only as a command line); also fed as a heredoc, a here-string, through a pipe, `< <( … )` or `/dev/stdin` | `python3 -c "import shutil; shutil.rmtree('build')"` | `python3 -c "import shutil; print(shutil.rmtree.__doc__)"` |
 | `delegated-command-delete` | a command handed to another program to run later that deletes files: a git setting from the list under *Git settings that run a command* (also given through `GIT_CONFIG_COUNT` / `GIT_CONFIG_KEY_n` / `GIT_CONFIG_VALUE_n` or `GIT_CONFIG_PARAMETERS`), a git option (`rebase --exec`, `bisect run`, `filter-branch` filters, `difftool -x`, `grep -O`, `submodule foreach`), or one of the variables `GIT_EDITOR`, `EDITOR`, `VISUAL`, `GIT_SEQUENCE_EDITOR`, `GIT_PAGER`, `PAGER`, `MANPAGER`, `LESSOPEN`, `GIT_SSH_COMMAND`, `GIT_SSH`, `GIT_ASKPASS`, `SSH_ASKPASS`, `GIT_EXTERNAL_DIFF`, `GIT_PROXY_COMMAND`, `BROWSER`, `PROMPT_COMMAND`, `BASH_ENV`, `ENV` | `git -c core.pager='rm -rf build' log` | `git -c core.pager='less -R' log` |
-| `command-too-complex` | a command the guard cannot read to the end (nested more than four levels deep through `bash -c`, `eval`, `$( … )` or heredocs, longer than 100 000 characters, more than 20 000 words, or not readable as shell) that contains a word of any rule (`git`, `rm`, `rmdir`, `unlink`, `shred`, `xargs`, `find … -delete` or `-exec`, a delete call of an interpreter); `rm -r` keeps its own rules | `echo $(echo $(echo $(echo $(echo $(git reset --hard)))))` | `echo $(echo $(echo $(echo $(echo $(date)))))` |
+| `command-too-complex` | a command the guard cannot read to the end (nested more than four levels deep through `bash -c`, `eval`, `$( … )` or heredocs, longer than 100 000 characters, more than 20 000 words, or not readable as shell) that contains a word of any rule (`git`, `rm`, `rmdir`, `unlink`, `shred`, `xargs`, `find … -delete` or `-exec`, a delete call of an interpreter), also once quoting is taken away (`g''it`), or that runs code the guard did not read (a shell, PowerShell, an interpreter, awk, `osascript`, `eval`, `source`, a command substitution used as a command); `rm -r` keeps its own rules | `echo $(echo $(echo $(echo $(echo $(git reset --hard)))))` | `echo $(echo $(echo $(echo $(echo $(date)))))` |
 | `git-reset-hard` | `git reset --hard` | `git reset --hard` | `git reset --soft HEAD~1` |
 | `git-checkout-discard` | `git checkout` that throws away changes (`--` followed by a path, `-f` / `--force`, `-p` / `--patch`, `--pathspec-from-file`; without `-b`, `-B` or `--orphan`: a path that exists in the working folder (not inside nested code), or a broad path — `.`, `./`, `:`, `:/`, `*`, a path starting with `./`, `../`, `:/` or `:(`, or any word with `*`, `?` or `[`), `git switch -f` / `--discard-changes`, `git checkout-index -f` | `git switch --discard-changes main` | `git checkout -b feature` |
 | `git-restore-worktree` | `git restore` of working files | `git restore .` | `git restore -S file.txt` |
@@ -239,8 +244,13 @@ heredocs into data programs, it contains a word of any rule: `rm` (refused as `r
 that only reads (`rev-parse`, `status`, `log`, `show`, `describe`, `ls-files`, `ls-tree`, `cat-file`, `show-ref`,
 `for-each-ref`, `merge-base`, `name-rev`, `blame`, `shortlog`, `version`, `--version`, `diff`, `grep`,
 `remote -v` / `show` / `get-url`), or a delete call of the table under *Interpreter code the guard
-reads*; the refusal is `command-too-complex`. So a limit of the
-reading never lets such a command through, and a long command of data alone passes.
+reads*; the refusal is `command-too-complex`. It is refused the same way when such a word appears once quotes,
+backslashes, `$'…'` escapes and `$` expansions are taken away (`g''it reset --hard`), or when it runs code the
+guard did not read: a shell, PowerShell, an interpreter, awk, `osascript`, `eval` or `source` as a program (also
+after `uv run` and similar launchers), or a command substitution used as a command. This shorter check is a
+word-based heuristic, not the full reading. The tests check that it refuses every command the four regression
+sets record as refused (8 495 commands) and padded forms of the classes above; other spellings are not covered by
+that check. A long command of data alone passes.
 
 **Interpreter code the guard reads.** The `interpreter-inline-delete` rule reads the programs, the ways of giving code
 and the spellings listed here. Other spellings inside interpreter code are not recognized.
@@ -361,7 +371,7 @@ installed launcher. It was not checked inside a live Claude Code session.
 | `find-exec-delete` | `find … -exec rm` (а также `rmdir`, `unlink`, `shred`, `git rm -f`, `-execdir`, `-ok`, `-exec sh -c 'rm …'`), `fd -x rm`, список файлов из `find`, `gfind`, `fd`, `fdfind`, `ls`, `gls`, `lsd`, `exa`, `eza`, `tree`, `locate`, `mdfind`, `rg --files`, `git ls-files` / `ls-tree` / `ls-remote` / `diff` / `diff-files` / `diff-index` / `status` / `grep` (также с `-z` / `-print0`), поданный каналом в `xargs`, который запускает `rm`, `rmdir`, `unlink`, `shred` или `srm` | `find . -type f -exec rm {} +` | `find . -type f -exec grep -l x {} +` |
 | `interpreter-inline-delete` | встроенный код Python, Node, Deno, Bun, Perl, Ruby (и `irb`), PHP, Lua, R, Tcl (`tclsh`, `wish`, `expect`), Julia, Swift, awk, AppleScript или PowerShell, который вызывает удаление, передаёт удаляющую команду вызову запуска или запускает разрушительную команду, в написаниях из перечня *Код интерпретаторов, который читает защита* (команда в обратных кавычках, `qx(…)`, `%x(…)` или перед `| getline` в awk читается только как командная строка); в том числе поданный через heredoc, here-строку, канал, `< <( … )` или `/dev/stdin` | `python3 -c "import shutil; shutil.rmtree('build')"` | `python3 -c "import shutil; print(shutil.rmtree.__doc__)"` |
 | `delegated-command-delete` | удаляющая файлы команда, переданная другой программе для запуска: настройка git из перечня *Настройки git, запускающие команду* (в том числе через `GIT_CONFIG_COUNT` / `GIT_CONFIG_KEY_n` / `GIT_CONFIG_VALUE_n` или `GIT_CONFIG_PARAMETERS`), ключ git (`rebase --exec`, `bisect run`, фильтры `filter-branch`, `difftool -x`, `grep -O`, `submodule foreach`) или одна из переменных `GIT_EDITOR`, `EDITOR`, `VISUAL`, `GIT_SEQUENCE_EDITOR`, `GIT_PAGER`, `PAGER`, `MANPAGER`, `LESSOPEN`, `GIT_SSH_COMMAND`, `GIT_SSH`, `GIT_ASKPASS`, `SSH_ASKPASS`, `GIT_EXTERNAL_DIFF`, `GIT_PROXY_COMMAND`, `BROWSER`, `PROMPT_COMMAND`, `BASH_ENV`, `ENV` | `git -c core.pager='rm -rf build' log` | `git -c core.pager='less -R' log` |
-| `command-too-complex` | команда, которую защита не может дочитать до конца (вложенность глубже четырёх уровней через `bash -c`, `eval`, `$( … )` или heredoc, длиннее 100 000 знаков, больше 20 000 слов или не читается как команда оболочки), если в ней есть слово любого правила (`git`, `rm`, `rmdir`, `unlink`, `shred`, `xargs`, `find … -delete` или `-exec`, вызов удаления интерпретатора); для `rm -r` действуют его собственные правила | `echo $(echo $(echo $(echo $(echo $(git reset --hard)))))` | `echo $(echo $(echo $(echo $(echo $(date)))))` |
+| `command-too-complex` | команда, которую защита не может дочитать до конца (вложенность глубже четырёх уровней через `bash -c`, `eval`, `$( … )` или heredoc, длиннее 100 000 знаков, больше 20 000 слов или не читается как команда оболочки), если в ней есть слово любого правила (`git`, `rm`, `rmdir`, `unlink`, `shred`, `xargs`, `find … -delete` или `-exec`, вызов удаления интерпретатора), в том числе после снятия кавычек (`g''it`), или если она запускает код, который защита не прочитала (оболочка, PowerShell, интерпретатор, awk, `osascript`, `eval`, `source`, подстановка команды на месте команды); для `rm -r` действуют его собственные правила | `echo $(echo $(echo $(echo $(echo $(git reset --hard)))))` | `echo $(echo $(echo $(echo $(echo $(date)))))` |
 | `git-reset-hard` | `git reset --hard` | `git reset --hard` | `git reset --soft HEAD~1` |
 | `git-checkout-discard` | `git checkout`, выбрасывающий изменения (`--` и после него путь, `-f` / `--force`, `-p` / `--patch`, `--pathspec-from-file`; без `-b`, `-B` и `--orphan`: путь, который есть в рабочей папке (не во вложенном коде), или широкий путь — `.`, `./`, `:`, `:/`, `*`, путь, начинающийся с `./`, `../`, `:/` или `:(`, или любое слово с `*`, `?` или `[`), `git switch -f` / `--discard-changes`, `git checkout-index -f` | `git switch --discard-changes main` | `git checkout -b feature` |
 | `git-restore-worktree` | `git restore` рабочих файлов | `git restore .` | `git restore -S file.txt` |
@@ -453,8 +463,13 @@ heredoc, here-строку (`<<<`) любого дескриптора (`bash 0<
 `for-each-ref`, `merge-base`, `name-rev`, `blame`, `shortlog`, `version`, `--version`, `diff`, `grep`,
 `remote -v` / `show` / `get-url`), или вызов удаления из таблицы
 перечня *Код интерпретаторов, который читает защита*; отказ —
-`command-too-complex`. Поэтому предел чтения никогда не пропускает такую команду, а длинная команда из одних данных
-проходит.
+`command-too-complex`. Так же отклоняется команда, в которой такое слово видно после снятия кавычек, обратных
+косых черт, экранирования `$'…'` и подстановок `$` (`g''it reset --hard`), или которая запускает код, не
+прочитанный защитой: оболочку, PowerShell, интерпретатор, awk, `osascript`, `eval` или `source` как программу
+(также после `uv run` и подобных запускателей) или подстановку команды на месте команды. Эта упрощённая
+проверка — эвристика по словам, а не полный разбор. Тесты проверяют, что она отклоняет каждую команду, которую
+четыре набора регрессий записывают как отклонённую (8 495 команд), и набитые формы перечисленных классов; другие
+написания этой проверкой не охвачены. Длинная команда из одних данных проходит.
 
 **Код интерпретаторов, который читает защита.** Правило `interpreter-inline-delete` читает программы, способы подачи
 кода и написания из этих списков. Другие написания внутри кода интерпретатора не распознаются.
@@ -817,7 +832,8 @@ one line to `skill_hint_diagnostics.jsonl` (time, error type, function name).
 ## Detection report
 
 Type `/guarded-auto-skills:detection-report` in a session. Claude Code runs the plugin's read-only report and tells you what
-it found; the report itself calls no model and sends nothing anywhere.
+it found; the report itself calls no model and sends nothing anywhere. The skill grants no tool permission of its own; the
+report command follows Claude Code's ordinary permission rules and may require your approval.
 
 - **Reads:** only the plugin's own data directory — the guard's log of blocked commands and reminders, its
   launcher-failure log and diagnostics, and whether an interpreter is pinned. A log that is a symbolic link

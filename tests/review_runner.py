@@ -1,13 +1,20 @@
 """Runner for the regression sets (tests/data/review_cases_a.json to _d.json),
 started by the tests with python -B.
 
-    python3.11 -B review_runner.py <plugin dir> <base dir> [set-a|set-b|set-c|set-d]   (cases on stdin)
+    python3.11 -B review_runner.py <plugin dir> <base dir> [set-a|set-b|set-c|set-d] [timed|untimed|unread]
+    (cases on stdin)
 
 Creates the disposable git project and home folder of a set under <base> (set-a: <base>/work/proj and <base>/home;
 set-b: the project proj inside the home folder <base>/home, whose .gitconfig holds git aliases; set-c and set-d:
 see project_c and project_d), imports the guard hook from <plugin dir> with its logs pointed into <base>, and prints the rule (or null)
 that destructive_rule gives for every case, with the hook process started in the project as Claude Code starts it.
 A long command is stored as parts: a string, or [unit, count] for unit repeated count times.
+
+The last argument chooses what is measured. timed (the default): destructive_rule as the hook runs it, with its two
+seconds of reading. untimed: the same with the reading time raised to an hour, so that the rule of a case does not
+depend on how busy the machine is; the limits of length, word count and nesting still apply. unread: for every case
+the pair of rules the guard gives when it cannot read the command to the end (_limit_rule with and without the rm
+time limit), as after a reading limit or two seconds of reading.
 """
 import getpass
 import importlib.util
@@ -152,6 +159,9 @@ def command_of(case):
 def main():
     plugin, base = Path(sys.argv[1]), Path(sys.argv[2]).resolve()
     layout = sys.argv[3] if len(sys.argv) > 3 else "set-a"
+    mode = sys.argv[4] if len(sys.argv) > 4 else "timed"
+    if mode not in ("timed", "untimed", "unread"):
+        raise SystemExit("unknown mode: " + mode)
     cases = json.load(sys.stdin)
     home = base / "home"
     home.mkdir(parents=True, exist_ok=True)
@@ -164,6 +174,8 @@ def main():
     spec = importlib.util.spec_from_file_location("guard_hook_regression", plugin / "hooks" / "guard" / "guard_hook.py")
     guard = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(guard)
+    if mode == "untimed":
+        guard.RM_GLOB_BUDGET_S = 3600.0
     os.chdir(proj)
     out = []
     for case in cases:
@@ -176,7 +188,8 @@ def main():
         cwd = case.get("cwd", "<PROJ>")
         cwd = "" if cwd is None else (cwd.replace("<WORK>", str(work)).replace("<PROJ>", str(proj))
                                       .replace("<BASE>", str(base)))
-        out.append(guard.destructive_rule(command, cwd))
+        out.append([guard._limit_rule(command), guard._limit_rule(command, False)] if mode == "unread"
+                   else guard.destructive_rule(command, cwd))
     print(json.dumps(out))
 
 

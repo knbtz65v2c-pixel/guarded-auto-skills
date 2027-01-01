@@ -27,7 +27,7 @@ or the person must decide.
    - drop a stash → leave it; stashes are cheap;
    - delete a directory → delete the exact path you created, never `.`, `~`, `*` or a parent.
 4. **If the destructive form is really required**, do not rephrase the command to slip past the
-   guard (`eval`, `bash -c`, variables, base64). Tell the person what will be lost and ask them
+   guard (text run as code, a nested shell, variables, encoded text). Tell the person what will be lost and ask them
    to run it themselves or to set `GUARDED_AUTO_SKILLS_MODE=shadow` for that session.
 5. **Record the outcome**: which command was blocked, what was done instead, what was preserved.
 

@@ -89,7 +89,19 @@ class Interface(unittest.TestCase):
         self.assertIn('sh "${CLAUDE_PLUGIN_ROOT}/hooks/run_guard.sh" report --data "${CLAUDE_PLUGIN_DATA}"', text)
         self.assertNotIn("python3 -I", text, "a bare python3 can be the macOS stub that opens an install dialog")
         self.assertRegex(text, r"(?m)^disable-model-invocation: true$")
-        self.assertRegex(text, r'(?m)^allowed-tools: Bash\(sh "\$\{CLAUDE_PLUGIN_ROOT\}/hooks/run_guard\.sh" report \*\)$')
+
+    def test_no_skill_grants_tools_beyond_read_grep_glob_ls(self):
+        """The plugin directory accepts allowed-tools beyond plain Read, Grep, Glob and LS only from verified publishers."""
+        import re
+        files = sorted((PLUGIN / "skills").glob("*/SKILL*.md"))
+        self.assertGreater(len(files), 40)
+        for path in files:
+            head = path.read_text(encoding="utf-8").split("---", 2)[1]
+            for line in re.findall(r"(?mi)^allowed[-_]?tools\s*:(.*)$", head):
+                tools = [t.strip() for t in line.split(",") if t.strip()]
+                self.assertTrue(set(tools) <= {"Read", "Grep", "Glob", "LS"}, (path.name, line))
+        self.assertNotIn("allowed-tools", (PLUGIN / "skills" / "detection-report" / "SKILL.md").read_text(encoding="utf-8"))
+        self.assertNotIn("allowed-tools", (PLUGIN / "skills" / "detection-report" / "SKILL.ru.md").read_text(encoding="utf-8"))
 
     def test_report_through_the_launcher_is_the_report(self):
         """The skill's command, run as written: same JSON as the script itself, exit code passed on."""
