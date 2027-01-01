@@ -29,15 +29,16 @@ def _append_jsonl(path: Path, row: dict[str, Any]) -> None:
     append_line(path, json.dumps(row, ensure_ascii=False, sort_keys=True) + "\n")
 
 
-def record_diagnostic(path: Path | None, *, source: str, catalog: Path,
+def record_diagnostic(path: Path | None, *, source: str,
                       error: BaseException, observed_at: str | None = None) -> None:
     if path is None:
         return
+    # The kind identifies the catalog; neither its path nor the exception
+    # message belongs in the privacy-preserving diagnostics journal.
     _append_jsonl(path, {
         "at": observed_at or _now(),
         "kind": "control_catalog_error",
         "source": source,
-        "catalog": str(catalog),
         "error_type": type(error).__name__,
         "fail_mode": "open",
     })
@@ -63,8 +64,8 @@ def control_refs_for_rules(catalog: Path, rule_names: Iterable[str], *,
     except (OSError, UnicodeDecodeError, ValueError, KeyError, TypeError,
             AttributeError, RecursionError, ContractError) as exc:
         try:
-            record_diagnostic(diagnostics, source=source, catalog=catalog,
-                              error=exc, observed_at=observed_at)
+            record_diagnostic(diagnostics, source=source, error=exc,
+                              observed_at=observed_at)
         except OSError:
             pass
         return []

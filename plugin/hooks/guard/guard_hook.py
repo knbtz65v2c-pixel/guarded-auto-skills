@@ -347,14 +347,14 @@ class LogPathIsLink(OSError):
     pass
 
 
-def _diagnostic(kind, *, observed_at=None, error_type=None, fields=None):
+def _diagnostic(kind, *, observed_at=None, error_type=None, fields=None, fail_mode="open"):
     try:
         DIAGNOSTIC_LOG.parent.mkdir(parents=True, exist_ok=True)
         row = {
             "at": observed_at or dt.datetime.now(dt.timezone.utc).isoformat(),
             "kind": kind,
             "source": "guard_hook",
-            "fail_mode": "open",
+            "fail_mode": fail_mode,
         }
         if error_type:
             row["error_type"] = error_type
@@ -363,7 +363,8 @@ def _diagnostic(kind, *, observed_at=None, error_type=None, fields=None):
                 if isinstance(fields.get(key), (str, int, bool)):
                     row[key] = fields[key]
         _append_journal(DIAGNOSTIC_LOG, json.dumps(row, ensure_ascii=False, sort_keys=True) + "\n")
-    except OSError:
+    except Exception:
+        # Diagnostics are best-effort. A logging failure must not invalidate a decision.
         pass
 
 
@@ -3387,7 +3388,14 @@ def _var_value(m, scalars, arrays, positional):
     elif name in arrays:
         elems = arrays[name]
         if idx is not None and idx.isdigit():
-            value = elems[int(idx)] if int(idx) < len(elems) else ""
+            # The literal array model only supports ASCII decimal indices.
+            # Unicode digits need not be valid shell indices (and isdigit()
+            # does not imply int() accepts them). Do not reinterpret them
+            # as another index or silently treat them as a negative match.
+            if not idx.isascii():
+                raise ValueError("unsupported numeric array index")
+            index = int(idx)
+            value = elems[index] if index < len(elems) else ""
         else:
             value = list(elems)
     else:
@@ -4555,10 +4563,31 @@ def handle(event, started_at=None):
         _write_json({"hookSpecificOutput": {"hookEventName": kind, "additionalContext": context}})
         return
     if kind == "PreToolUse" and event.get("tool_name") == "Bash":
-        command = str((event.get("tool_input") or {}).get("command", ""))
-        rule = destructive_rule(command, str(event.get("cwd", "")))
-        if not rule and _remembered_sandbox_refusal(event):
-            rule = SANDBOX_REFUSAL_RULE
+        try:
+            command = str((event.get("tool_input") or {}).get("command", ""))
+            rule = destructive_rule(command, str(event.get("cwd", "")))
+            if not rule and _remembered_sandbox_refusal(event):
+                rule = SANDBOX_REFUSAL_RULE
+        except Exception as exc:
+            # An analyser failure is not a negative match. In enforce mode no
+            # command may proceed on the strength of an incomplete analysis.
+            # Shadow remains nonblocking; off has already returned above.
+            reason = "[Guarded Auto Skills] command analysis failed; the command was not verified."
+            shadow = MODE == "shadow"
+            if shadow:
+                _write_json({"hookSpecificOutput": {
+                    "hookEventName": kind,
+                    "additionalContext": reason + " Shadow mode does not block.",
+                }})
+            else:
+                _write_json({"hookSpecificOutput": {
+                    "hookEventName": kind,
+                    "permissionDecision": "deny",
+                    "permissionDecisionReason": reason + " The command was blocked because protection could not decide.",
+                }})
+            _diagnostic("hook_unhandled_error", error_type=type(exc).__name__,
+                        fields=_exception_fields(exc), fail_mode="open" if shadow else "closed")
+            return
         if not rule:
             return
         if rule == SANDBOX_REFUSAL_RULE:

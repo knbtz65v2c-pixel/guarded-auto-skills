@@ -79,7 +79,19 @@ Each point below quotes the result of a test run on this release or a count from
 
 ## Requirements
 
-- Claude Code with plugin support (tried on one machine with 2.1.351).
+- Claude Code **2.1.94 or newer**, with plugin support; a current release is recommended.
+  This conservative version floor follows the [Claude Code changelog](https://code.claude.com/docs/en/changelog):
+  2.1.78 added persistent plugin data and 2.1.94 fixed failures with an unset plugin root. It is not a claim
+  that this plugin has been runtime-tested on all versions from that floor. Version 0.1.2 was tried
+  on one machine with Claude Code 2.1.351. The [hook reference](https://code.claude.com/docs/en/hooks#exec-form-and-shell-form) and
+  [manifest reference](https://code.claude.com/docs/en/plugins/manifest-reference#where-each-variable-resolves)
+  specify shell-form hooks and the exported plugin environment variables. Our registration uses a fixed shell
+  command and the quoted runtime variable `"$CLAUDE_PLUGIN_ROOT"`, not an inline path placeholder or the
+  exec-form `args` field introduced in 2.1.139. JSON arrives on stdin as data to the wrapper.
+  A missing/relative plugin root or inaccessible launcher is reported as a hook failure; the Bash PreToolUse
+  hook exits 2 (deny), rather than silently proceeding when the launcher cannot be located.
+  Минимальная рекомендуемая основа — Claude Code 2.1.94, но совместимость со всеми версиями начиная с неё
+  не проверялась. Нужны shell-хуки с переменной среды CLAUDE_PLUGIN_ROOT; если её нет, обновите Claude Code.
 - macOS or Linux, `sh`, and Python 3.11 or newer on `PATH`. Windows is not supported. The `python3` that comes with
   macOS is too old: install a current Python, for example from python.org or with your package manager.
 
@@ -87,6 +99,11 @@ Without a working Python 3.11+ the guard cannot run. It does not fail silently: 
 prompt then shows the message *"guarded-auto-skills is NOT protecting this session: …"* with what is wrong and
 how to fix it, and a line is added to `launcher_failures.jsonl` (see *What it writes*). Claude Code
 itself keeps working; commands are not blocked while the guard is down.
+
+If the running guard encounters an internal error while deciding on a Bash command, enforce mode
+blocks that command rather than treating incomplete analysis as permission. Shadow mode reports the
+error without blocking; off mode remains off. This does not change the launcher warning and availability
+behavior described above when the interpreter cannot start.
 
 ## Install
 
@@ -676,7 +693,7 @@ particular skill depends on the wording of the prompt, so the table marks no ski
 | `method-regime-before-tool` | Choose a method by the regime of the case, not by familiarity; before a statistical filter, ask whether a direct check exists. Use when comparing methods, applying a multiple-comparison correction or a confidence threshold, or weeding out false findings or review comments by their count, when a finding can be checked by reproducing it. |
 | `mutation-run-scoring` | Score a mutation run honestly — generated mutations, a separate process per mutant, fresh bytecode, three numbers, a crash is not a kill. Use when running mutation testing, computing the share of killed mutants, or assessing the strength of tests or guards. |
 | `open-first-result-of-long-run` | Report on the progress of a long background run from an opened result, not from its pace — wait for and open the first unit of output. Use on questions like "is the work going?", "where is the background job now?", "how much is left", when launching audits, sweeps or a batch of agents, and when waiting for an event in a log. |
-| `panel-as-instrument` | Check a panel of raters (blind readers, judge subagents, LLM juries) as a measuring instrument — scale ceiling, strictness spread, presentation order, blinding, ecological A/B. Use when texts, versions, model answers, solutions or other outputs are rated by a panel of readers or judges in a paired or A/B trial. |
+| `panel-as-instrument` | Check a panel of raters (blind readers, delegated reviewers, automated panels) as a measuring instrument — scale ceiling, strictness spread, presentation order, blinding, ecological A/B. Use when texts, versions, model answers, solutions or other outputs are rated by a panel of readers or judges in a paired or A/B trial. |
 | `proxy-success-check` | Check that success is measured on the subject itself, not on a convenient proxy, and that an acceptance rule does not improve when you stop looking. Use before reporting done or works on the strength of a flag, a field or a green test, and when writing an acceptance condition on precision, cost per finding or number of runs. |
 | `report-from-ledger` | Build a report with numbers and findings by generating it from a single source — the run ledger or a status file — rather than by retelling. Use when writing a report on an audit, a study or a measurement, when the numbers already sit in artifacts, when several documents describe one result, or when a report for an external reader is needed. |
 | `research-implantation-completeness` | Bring research results into the production system (logic, checks, thresholds) completely and justify the fallback for objects without calibration. Use when research has produced several applicable results, some objects have no threshold of their own, the report says "safe", or a new core replaces the old one. |
@@ -743,7 +760,7 @@ particular skill depends on the wording of the prompt, so the table marks no ski
 | `method-regime-before-tool` | Выбрать метод по режиму случая, а не по знакомости; до статистического фильтра спросить, есть ли прямая проверка. Применять при сравнении методов, поправке на множественность, пороге уверенности, отсеве ложных находок или замечаний по их числу, когда находку можно проверить воспроизведением. |
 | `mutation-run-scoring` | Честно посчитать мутационный прогон — сгенерированные мутации, отдельный процесс, свежий байткод, три числа, авария не убийство. Применять, когда запускается мутационное тестирование, считается доля убитых мутантов, оценивается сила тестов или сторожей. |
 | `open-first-result-of-long-run` | Отвечать о ходе длинного фонового прогона по открытому результату, а не по темпу — дождаться и открыть первую единицу результата. Применять на вопросы «работа идёт?», «где сейчас фоновый?», «сколько осталось», при запуске аудитов, переборов параметров, пакета агентов и ожидании события в логе. |
-| `panel-as-instrument` | Проверить панель оценщиков (слепые читатели, субагенты-судьи, LLM-жюри) как измерительный прибор — потолок шкалы, разброс строгости, порядок показа, слепота, экологический A/B. Применять при оценке текстов, версий, ответов модели, решений или других результатов панелью читателей или судей в парной или A/B пробе. |
+| `panel-as-instrument` | Проверить панель оценщиков (слепые читатели, делегированные оценщики, автоматизированные панели) как измерительный прибор — потолок шкалы, разброс строгости, порядок показа, слепота, экологический A/B. Применять при оценке текстов, версий, ответов модели, решений или других результатов панелью читателей или судей в парной или A/B пробе. |
 | `proxy-success-check` | Проверка, что успех измерен по самому предмету, а не по доступному признаку, и что правило приёмки не растёт от отказа искать. Применять перед докладом готово или работает по флагу, полю, зелёному тесту, при написании условия приёмки по точности, цене за находку, числу запусков. |
 | `report-from-ledger` | Собрать отчёт с числами и находками порождением из одного источника — журнала прогона или файла-статуса, а не пересказом. Применять, когда пишется отчёт об аудите, исследовании или замере, числа уже лежат в артефактах, один итог описывают несколько документов, нужен отчёт для внешнего читателя. |
 | `research-implantation-completeness` | Внедрить результаты исследования в рабочую систему (логика, проверки, пороги) полностью и обосновать фолбэк для объектов без калибровки. Применять, когда исследование дало несколько применимых результатов, у части объектов нет своего порога, в докладе звучит «безопасно», новое ядро заменяет старое. |
@@ -1052,6 +1069,7 @@ What counts as a failed write, each case covered by a test:
 - on a file the hooks open for writing there: `write` (including a short write, shown as `SHORT_WRITE`),
   `writelines`, `flush`, `fsync`, `close`;
 - on a descriptor the hooks open there with `os.open`: `os.write` (including a short write), `os.fsync`, `os.close`;
+  A `SHORT_WRITE` notification from the skill-hint diagnostic loader does not block prompt processing.
 - the launcher's own writes: the interpreter pin, `launcher_failures.jsonl`, `guard_diagnostics.jsonl`.
 
 The tests cause these failures with a missing folder that cannot be created, a read-only folder, a sandbox denial,
@@ -1074,6 +1092,7 @@ places:
 
 - the guard's logs: `guard_hooks.jsonl`, `guard_diagnostics.jsonl`, `guard_observations.jsonl` and
   its `.lock`, `.index.sqlite3` and sqlite's `-journal`; the launcher's `launcher_failures.jsonl`;
+- the skill hint's `skill_hint_diagnostics.jsonl` (the final file name is opened without following a link);
 - the temporary file of the interpreter pin `hook_python`;
 - the detection report's `reports/` folder and report files.
 
@@ -1085,6 +1104,7 @@ line or the pin is not written, the call shows the message described above (erro
   without a path is added to `guard_diagnostics.jsonl` (`hook_telemetry_error` or `observation_adapter_error`);
 - `launcher_failures.jsonl`: the line is not written; `launcher_log_is_link` is added to the diagnostics;
 - `guard_diagnostics.jsonl` itself: the diagnostic line is dropped (there is nowhere safe to note it);
+- `skill_hint_diagnostics.jsonl`: the diagnostic line is dropped; a failure to record it does not block the prompt;
 - the temporary file of `hook_python`: the pin is not updated on that call;
 - `.index.sqlite3` and sqlite's `-journal`: the observations log is still appended, without its index (the
   adapter removes the link or the unusable index and rebuilds later); nothing is noted;

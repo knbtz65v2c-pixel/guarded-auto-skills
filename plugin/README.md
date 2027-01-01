@@ -13,6 +13,10 @@ claude plugin install guarded-auto-skills --marketplace ./guarded-auto-skills
 - `.claude-plugin/plugin.json` — manifest.
 - `hooks/hooks.json` — registers `hooks/run_guard.sh` for `SessionStart` (session note and `skills`), `PreToolUse`
   (Bash), `PostToolUse` and `PostToolUseFailure` (Bash) and `UserPromptSubmit` (guard and `hint`).
+  Uses fixed shell-form commands: the exported `"$CLAUDE_PLUGIN_ROOT"` is quoted at runtime, not
+  inserted into shell source. Event JSON is stdin data for the wrapper, never shell code.
+  Missing/invalid root or inaccessible launcher is a hook failure (exit 2 for Bash PreToolUse; exit 1
+  for other hooks). See the root README for Claude Code version requirements.
 - `hooks/guard/` — the guard.
 - `hooks/hint/` — skill hints without a model (`skill_hint.py`, calibrated `threshold.json`); started as
   `run_guard.sh hint` on `UserPromptSubmit`; off by default, on only with `GUARDED_AUTO_SKILLS_HINTS=on`.

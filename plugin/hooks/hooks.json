@@ -6,19 +6,12 @@
         "hooks": [
           {
             "type": "command",
-            "command": "sh",
-            "args": [
-              "${CLAUDE_PLUGIN_ROOT}/hooks/run_guard.sh"
-            ],
+            "command": "case \"$CLAUDE_PLUGIN_ROOT\" in /*) if [ -f \"$CLAUDE_PLUGIN_ROOT/hooks/run_guard.sh\" ] && [ -r \"$CLAUDE_PLUGIN_ROOT/hooks/run_guard.sh\" ]; then exec /bin/sh \"$CLAUDE_PLUGIN_ROOT/hooks/run_guard.sh\"; fi ;; esac; printf '%s\\n' 'guarded-auto-skills: plugin hook launcher unavailable (missing or invalid CLAUDE_PLUGIN_ROOT)' >&2; exit 1",
             "timeout": 10
           },
           {
             "type": "command",
-            "command": "sh",
-            "args": [
-              "${CLAUDE_PLUGIN_ROOT}/hooks/run_guard.sh",
-              "skills"
-            ],
+            "command": "case \"$CLAUDE_PLUGIN_ROOT\" in /*) if [ -f \"$CLAUDE_PLUGIN_ROOT/hooks/run_guard.sh\" ] && [ -r \"$CLAUDE_PLUGIN_ROOT/hooks/run_guard.sh\" ]; then exec /bin/sh \"$CLAUDE_PLUGIN_ROOT/hooks/run_guard.sh\" skills; fi ;; esac; printf '%s\\n' 'guarded-auto-skills: plugin hook launcher unavailable (missing or invalid CLAUDE_PLUGIN_ROOT)' >&2; exit 1",
             "timeout": 10
           }
         ]
@@ -30,10 +23,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "sh",
-            "args": [
-              "${CLAUDE_PLUGIN_ROOT}/hooks/run_guard.sh"
-            ],
+            "command": "case \"$CLAUDE_PLUGIN_ROOT\" in /*) if [ -f \"$CLAUDE_PLUGIN_ROOT/hooks/run_guard.sh\" ] && [ -r \"$CLAUDE_PLUGIN_ROOT/hooks/run_guard.sh\" ]; then exec /bin/sh \"$CLAUDE_PLUGIN_ROOT/hooks/run_guard.sh\"; fi ;; esac; printf '%s\\n' 'guarded-auto-skills: plugin hook launcher unavailable (missing or invalid CLAUDE_PLUGIN_ROOT)' >&2; exit 2",
             "timeout": 10
           }
         ]
@@ -45,11 +35,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "sh",
-            "args": [
-              "${CLAUDE_PLUGIN_ROOT}/hooks/run_guard.sh",
-              "post"
-            ],
+            "command": "case \"$CLAUDE_PLUGIN_ROOT\" in /*) if [ -f \"$CLAUDE_PLUGIN_ROOT/hooks/run_guard.sh\" ] && [ -r \"$CLAUDE_PLUGIN_ROOT/hooks/run_guard.sh\" ]; then exec /bin/sh \"$CLAUDE_PLUGIN_ROOT/hooks/run_guard.sh\" post; fi ;; esac; printf '%s\\n' 'guarded-auto-skills: plugin hook launcher unavailable (missing or invalid CLAUDE_PLUGIN_ROOT)' >&2; exit 1",
             "timeout": 10
           }
         ]
@@ -61,11 +47,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "sh",
-            "args": [
-              "${CLAUDE_PLUGIN_ROOT}/hooks/run_guard.sh",
-              "post"
-            ],
+            "command": "case \"$CLAUDE_PLUGIN_ROOT\" in /*) if [ -f \"$CLAUDE_PLUGIN_ROOT/hooks/run_guard.sh\" ] && [ -r \"$CLAUDE_PLUGIN_ROOT/hooks/run_guard.sh\" ]; then exec /bin/sh \"$CLAUDE_PLUGIN_ROOT/hooks/run_guard.sh\" post; fi ;; esac; printf '%s\\n' 'guarded-auto-skills: plugin hook launcher unavailable (missing or invalid CLAUDE_PLUGIN_ROOT)' >&2; exit 1",
             "timeout": 10
           }
         ]
@@ -76,19 +58,12 @@
         "hooks": [
           {
             "type": "command",
-            "command": "sh",
-            "args": [
-              "${CLAUDE_PLUGIN_ROOT}/hooks/run_guard.sh"
-            ],
+            "command": "case \"$CLAUDE_PLUGIN_ROOT\" in /*) if [ -f \"$CLAUDE_PLUGIN_ROOT/hooks/run_guard.sh\" ] && [ -r \"$CLAUDE_PLUGIN_ROOT/hooks/run_guard.sh\" ]; then exec /bin/sh \"$CLAUDE_PLUGIN_ROOT/hooks/run_guard.sh\"; fi ;; esac; printf '%s\\n' 'guarded-auto-skills: plugin hook launcher unavailable (missing or invalid CLAUDE_PLUGIN_ROOT)' >&2; exit 1",
             "timeout": 10
           },
           {
             "type": "command",
-            "command": "sh",
-            "args": [
-              "${CLAUDE_PLUGIN_ROOT}/hooks/run_guard.sh",
-              "hint"
-            ],
+            "command": "case \"$CLAUDE_PLUGIN_ROOT\" in /*) if [ -f \"$CLAUDE_PLUGIN_ROOT/hooks/run_guard.sh\" ] && [ -r \"$CLAUDE_PLUGIN_ROOT/hooks/run_guard.sh\" ]; then exec /bin/sh \"$CLAUDE_PLUGIN_ROOT/hooks/run_guard.sh\" hint; fi ;; esac; printf '%s\\n' 'guarded-auto-skills: plugin hook launcher unavailable (missing or invalid CLAUDE_PLUGIN_ROOT)' >&2; exit 1",
             "timeout": 10
           }
         ]

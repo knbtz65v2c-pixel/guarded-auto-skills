@@ -2,6 +2,21 @@
 
 All notable changes to guarded-auto-skills are listed here. Versions follow semantic versioning.
 
+## 0.1.3 — 2027-01-01
+
+### Fixed
+- Use fixed shell-form hook registrations with a quoted exported plugin-root variable, preserving JSON as data for the launcher. Missing or unusable launcher roots produce a diagnostic, and Bash PreToolUse refuses the command when the launcher cannot be located.
+- In enforce mode, an internal failure while analysing a Bash command yields a refusal rather than a silent permission to proceed. Shadow and off modes retain their intended behaviour; interpreter startup failures remain a separate availability boundary.
+- Control-catalog diagnostics no longer record absolute installation paths.
+- Skill-hint diagnostics reject final-component symbolic links, hard links and nonregular files without blocking the user's prompt. The configured parent data directory remains trusted.
+
+### Changed
+- Generalized the terminology in the panel-as-instrument skill. Skill-hint results on the held-out sets are unchanged.
+
+### Tests
+- Strengthened regression and mutation checks for the four changes and added manifest version-consistency checks.
+- The full suite contains 239 tests (`python3.11 -B -m unittest discover -s tests`). Measured on one macOS machine, using a system temporary directory path without spaces: all passed in one full run each on Python 3.11 and 3.14. Strict plugin and marketplace validation passed on Claude Code 2.1.358. Linux and live Claude Code runtime compatibility were not tested.
+
 ## 0.1.2 — 2026-12-26
 
 The guard, the reminders, the skill hints, the skills and the detection report work as in 0.1.1. This version

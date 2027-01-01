@@ -83,6 +83,11 @@ class Manifests(unittest.TestCase):
         manifest = json.loads((PLUGIN / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))
         self.assertRegex(manifest["name"], r"^[a-z0-9]+(-[a-z0-9]+)*$")
         self.assertRegex(manifest["version"], r"^\d+\.\d+\.\d+$")
+        catalog = json.loads((ROOT / ".claude-plugin" / "marketplace.json").read_text(encoding="utf-8"))
+        entries = [entry for entry in catalog["plugins"] if entry["name"] == manifest["name"]]
+        self.assertEqual(len(entries), 1)
+        self.assertEqual(entries[0]["source"], "./plugin")
+        self.assertEqual(entries[0]["version"], manifest["version"])
         self.assertTrue(manifest["description"])
         self.assertEqual(sorted(p.name for p in (PLUGIN / ".claude-plugin").iterdir()), ["icon.png", "plugin.json"])
         # directory listing icon: a square PNG, 512 to 2048 px a side, under 2 MB, named by the manifest
@@ -96,38 +101,9 @@ class Manifests(unittest.TestCase):
         self.assertTrue(512 <= width <= 2048 and len(icon) < 2 * 1024 * 1024)
 
     def test_hooks_json_uses_only_plugin_root_and_existing_launcher(self):
+        from test_hook_registration import assert_hook_contract
         hooks = json.loads((PLUGIN / "hooks" / "hooks.json").read_text(encoding="utf-8"))
-        self.assertEqual(set(hooks["hooks"]),
-                         {"SessionStart", "PreToolUse", "PostToolUse", "PostToolUseFailure", "UserPromptSubmit"})
-        commands = [h for groups in hooks["hooks"].values() for g in groups for h in g["hooks"]]
-        # session note, skill list, guard on Bash, two records of a Bash result, guard on prompts, skill hints on prompts
-        self.assertEqual(len(commands), 7)
-        for hook in commands:
-            self.assertEqual(hook["type"], "command")
-            # exec form: the launcher path is an argv element, not a word inside a shell
-            # string, so a space or a quote in the install path cannot split or break the command
-            self.assertEqual(hook["command"], "sh")
-            self.assertIn(hook["args"], (["${CLAUDE_PLUGIN_ROOT}/hooks/run_guard.sh"],
-                                         ["${CLAUDE_PLUGIN_ROOT}/hooks/run_guard.sh", "hint"],
-                                         ["${CLAUDE_PLUGIN_ROOT}/hooks/run_guard.sh", "post"],
-                                         ["${CLAUDE_PLUGIN_ROOT}/hooks/run_guard.sh", "skills"]))
-            self.assertEqual(hook["timeout"], 10)
-        self.assertEqual(hooks["hooks"]["PreToolUse"][0]["hooks"][0]["args"], ["${CLAUDE_PLUGIN_ROOT}/hooks/run_guard.sh"])
-        self.assertEqual(hooks["hooks"]["UserPromptSubmit"][0]["hooks"][1]["args"],
-                         ["${CLAUDE_PLUGIN_ROOT}/hooks/run_guard.sh", "hint"])
-        for event in ("PostToolUse", "PostToolUseFailure"):
-            self.assertEqual(hooks["hooks"][event][0]["matcher"], "Bash")
-            self.assertEqual(hooks["hooks"][event][0]["hooks"][0]["args"],
-                             ["${CLAUDE_PLUGIN_ROOT}/hooks/run_guard.sh", "post"])
-        self.assertNotIn("matcher", hooks["hooks"]["SessionStart"][0])  # every start: startup, resume, clear, compact
-        self.assertEqual(hooks["hooks"]["SessionStart"][0]["hooks"][0]["args"],
-                         ["${CLAUDE_PLUGIN_ROOT}/hooks/run_guard.sh"])
-        self.assertEqual(hooks["hooks"]["SessionStart"][0]["hooks"][1]["args"],
-                         ["${CLAUDE_PLUGIN_ROOT}/hooks/run_guard.sh", "skills"])
-        # no substitution inside a quoted shell string anywhere in the file
-        self.assertNotRegex((PLUGIN / "hooks" / "hooks.json").read_text(encoding="utf-8"), r'\\"\$\{')
-        self.assertNotIn('"${CLAUDE_PLUGIN_ROOT}', (PLUGIN / "hooks" / "hooks.json").read_text(encoding="utf-8").replace('"${CLAUDE_PLUGIN_ROOT}/hooks/run_guard.sh"', ""))
-        self.assertEqual(hooks["hooks"]["PreToolUse"][0]["matcher"], "Bash")
+        assert_hook_contract(self, hooks)
         self.assertTrue(LAUNCHER.is_file())
 
     def test_control_catalog_ships_no_bookkeeping_fields(self):
@@ -1474,9 +1450,20 @@ def main():
         (copy / "hooks" / "hint" / "threshold.json").write_text("{")  # forces skill_hint's diagnostic
         out = self.call(self.UPS, launcher=copy / "hooks" / "run_guard.sh", args=("hint",),
                         CLAUDE_PLUGIN_ROOT=str(copy), GUARDED_AUTO_SKILLS_HINTS="on",
-                        **self.faulty("skill_hint_diagnostics.jsonl", "write", "ENOSPC"))
+                        **self.faulty("skill_hint_diagnostics.jsonl", "os.write", "ENOSPC"))
         self.assertNotIn("hookSpecificOutput", out or {})
         self.lost(out, "ENOSPC", protection=False)
+        self.assertIn("skill hints still work, logging is off", (out or {}).get("systemMessage", ""))
+
+    def test_skill_hint_diagnostic_short_descriptor_write(self):
+        copy = self.tmp / "plugin-copy"
+        shutil.copytree(PLUGIN, copy, ignore=shutil.ignore_patterns("__pycache__"))
+        (copy / "hooks" / "hint" / "threshold.json").write_text("{")  # forces skill_hint's diagnostic
+        out = self.call(self.UPS, launcher=copy / "hooks" / "run_guard.sh", args=("hint",),
+                        CLAUDE_PLUGIN_ROOT=str(copy), GUARDED_AUTO_SKILLS_HINTS="on",
+                        **self.faulty("skill_hint_diagnostics.jsonl", "short"))
+        self.assertNotIn("hookSpecificOutput", out or {})
+        self.lost(out, "SHORT_WRITE", protection=False)
         self.assertIn("skill hints still work, logging is off", (out or {}).get("systemMessage", ""))
 
     def test_message_added_without_an_interpreter(self):  # the merge interpreter fails; the shell merge is used
@@ -1515,7 +1502,7 @@ class Dependencies(unittest.TestCase):
 
     STDLIB = {"__future__", "argparse", "collections", "datetime", "fcntl", "fnmatch", "functools", "glob",
               "hashlib", "hmac", "ast", "importlib", "itertools", "json", "math", "os", "pathlib", "re", "shlex",
-              "sqlite3", "sys",
+              "sqlite3", "stat", "sys",
               "subprocess", "threading", "time", "traceback", "typing", "unicodedata"}
     OWN = {"guard_core"}  # hooks/guard/guard_core/
 

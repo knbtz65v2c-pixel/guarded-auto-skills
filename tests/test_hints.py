@@ -488,9 +488,12 @@ class HintHook(Case):
 
     def test_guard_and_hint_are_both_registered_on_prompts(self):
         hooks = json.loads((PLUGIN / "hooks" / "hooks.json").read_text(encoding="utf-8"))
-        commands = [[h["command"]] + h["args"] for g in hooks["hooks"]["UserPromptSubmit"] for h in g["hooks"]]
-        self.assertEqual(commands, [["sh", "${CLAUDE_PLUGIN_ROOT}/hooks/run_guard.sh"],
-                                    ["sh", "${CLAUDE_PLUGIN_ROOT}/hooks/run_guard.sh", "hint"]])
+        from test_hook_registration import expected_hook_command
+        handlers = [h for g in hooks["hooks"]["UserPromptSubmit"] for h in g["hooks"]]
+        self.assertEqual(handlers, [
+            {"type": "command", "command": expected_hook_command("UserPromptSubmit", ""), "timeout": 10},
+            {"type": "command", "command": expected_hook_command("UserPromptSubmit", "hint"), "timeout": 10},
+        ])
 
 
 class EverydayHeldOut(Case):

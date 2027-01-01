@@ -24,6 +24,7 @@ import json
 import math
 import os
 import re
+import stat
 import sys
 import traceback
 import unicodedata
@@ -228,8 +229,21 @@ def _diagnostic(exc):
                "error_type": type(exc).__name__, "where": frames[-1].name if frames else "unknown"}
         folder = _data_dir()
         folder.mkdir(parents=True, exist_ok=True)
-        with (folder / "skill_hint_diagnostics.jsonl").open("a", encoding="utf-8") as fh:
-            fh.write(json.dumps(row, sort_keys=True) + "\n")
+        # O_NOFOLLOW is atomic with the open: an is_symlink() check before open would race.
+        # Never fall back to a link-following write on a platform without this flag.
+        flags = os.O_WRONLY | os.O_APPEND | os.O_CREAT | os.O_NOFOLLOW | os.O_NONBLOCK
+        fd = os.open(folder / "skill_hint_diagnostics.jsonl", flags, 0o600)
+        try:
+            info = os.fstat(fd)
+            # Only an ordinary, unaliased log is acceptable. Nonblocking open also avoids
+            # waiting for a reader if the path was replaced by a named pipe.
+            if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
+                return
+            payload = (json.dumps(row, sort_keys=True) + "\n").encode("utf-8")
+            if os.write(fd, payload) != len(payload):
+                raise OSError("short hint diagnostic write")
+        finally:
+            os.close(fd)
     except Exception:  # noqa: BLE001  (a diagnostic must not break the hook)
         pass
 
